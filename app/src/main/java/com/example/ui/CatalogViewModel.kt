@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.BackupImportPreview
 import com.example.data.CatalogCategory
 import com.example.data.CatalogSnapshot
+import com.example.data.ComboVisualPreviews
 import com.example.data.CommandDraft
 import com.example.data.CommandRecord
 import com.example.data.CommandRepository
@@ -30,6 +31,13 @@ enum class QuickTab {
     RECENTS,
     COMBOS,
     CUSTOM,
+    WITH_PREVIEW,
+}
+
+enum class EditorMode {
+    COMMAND,
+    COMBO,
+    PROMPT,
 }
 
 data class FilterState(
@@ -62,6 +70,7 @@ sealed interface CatalogUiState {
         val totalCombos: Int,
         val totalFavorites: Int,
         val totalCustom: Int,
+        val totalWithPreview: Int,
         val filters: FilterState,
     ) : CatalogUiState
 }
@@ -94,6 +103,9 @@ class CatalogViewModel(
 
     private val _isEditorOpen = MutableStateFlow(false)
     val isEditorOpen: StateFlow<Boolean> = _isEditorOpen.asStateFlow()
+
+    private val _editorMode = MutableStateFlow(EditorMode.COMMAND)
+    val editorMode: StateFlow<EditorMode> = _editorMode.asStateFlow()
 
     private val _deletingRecord = MutableStateFlow<CommandRecord?>(null)
     val deletingRecord: StateFlow<CommandRecord?> = _deletingRecord.asStateFlow()
@@ -196,13 +208,19 @@ class CatalogViewModel(
         }
     }
 
-    fun openCreateEditor() {
+    fun openCreateEditor(mode: EditorMode = EditorMode.COMMAND) {
         _editingRecord.value = null
+        _editorMode.value = mode
         _isEditorOpen.value = true
     }
 
     fun openEditEditor(record: CommandRecord) {
         _editingRecord.value = record
+        _editorMode.value = when {
+            record.isCombo -> EditorMode.COMBO
+            record.cat == "prompts" -> EditorMode.PROMPT
+            else -> EditorMode.COMMAND
+        }
         _isEditorOpen.value = true
     }
 
@@ -347,6 +365,7 @@ class CatalogViewModel(
                 QuickTab.RECENTS -> item.lastUsedAt > 0L
                 QuickTab.COMBOS -> item.isCombo
                 QuickTab.CUSTOM -> item.isCustom || item.isModified
+                QuickTab.WITH_PREVIEW -> ComboVisualPreviews.forRecord(item) != null
             }
             if (!matchesTab) return@filter false
             if (catFilter != null && item.cat != catFilter) return@filter false
@@ -384,6 +403,7 @@ class CatalogViewModel(
             totalCombos = snapshot.totalCombos,
             totalFavorites = snapshot.commands.count { it.isFavorite },
             totalCustom = snapshot.commands.count { it.isCustom || it.isModified },
+            totalWithPreview = snapshot.commands.count { ComboVisualPreviews.forRecord(it) != null },
             filters = filters,
         )
     }

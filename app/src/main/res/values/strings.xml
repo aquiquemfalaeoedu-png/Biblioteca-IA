@@ -1,18 +1,16 @@
 <resources>
     <string name="app_name">Biblioteca IA</string>
-    <string name="app_subtitle">%1$d comandos e combos</string>
     <string name="search_placeholder">Buscar comando</string>
     <string name="search_clear">Limpar busca</string>
 
     <!-- Ações do topo -->
     <string name="action_more_options">Mais opções</string>
     <string name="action_export_backup">Exportar Backup (.json)</string>
-    <string name="action_export_short">Exportar</string>
     <string name="action_import_backup">Importar Backup</string>
-    <string name="action_import_short">Importar</string>
     <string name="action_filters">Filtros</string>
     <string name="action_theme_toggle">Alternar tema</string>
-    <string name="action_new_command">Novo comando</string>
+    <string name="action_new_command">Novo comando / combo</string>
+    <string name="action_new_prompt">Novo prompt</string>
     <string name="action_clear_filters">Limpar filtros</string>
 
     <!-- Filtros rápidos -->
@@ -21,6 +19,8 @@
     <string name="tab_recents">Recentes</string>
     <string name="tab_combos">Combos</string>
     <string name="tab_custom">Meus</string>
+    <string name="tab_with_preview">Com imagem</string>
+    <string name="scroll_to_top">Voltar ao topo</string>
 
     <!-- Folha de filtros -->
     <string name="filter_sheet_title">Organizar e Filtrar</string>
@@ -36,7 +36,6 @@
     <!-- Card de comando -->
     <string name="card_copy_command">Copiar Comando</string>
     <string name="card_copy_prompt">Copiar Prompt</string>
-    <string name="card_copy_both">Copiar Ambos</string>
     <string name="card_copied">Copiado!</string>
     <string name="card_favorite_add">Favoritar</string>
     <string name="card_favorite_remove">Remover favorito</string>
@@ -54,10 +53,13 @@
     <string name="card_restore">Restaurar original</string>
     <string name="action_undo">Desfazer</string>
     <string name="msg_command_deleted_undo">Comando %1$s excluído.</string>
-    <string name="msg_command_undone">Exclusão desfeita.</string>
     <string name="badge_combo">Combo</string>
     <string name="badge_custom">Personalizado</string>
     <string name="badge_modified">Editado</string>
+    <string name="card_expected_result_label">EXEMPLO DO RESULTADO ESPERADO</string>
+    <string name="card_zoom_image">Ampliar imagem</string>
+    <string name="card_close_preview">Fechar prévia</string>
+    <string name="card_zoom_hint">Toque duas vezes ou faça pinça para ampliar e mover.</string>
 
     <!-- Status / vazio -->
     <string name="results_count_one">1 resultado</string>
@@ -68,20 +70,29 @@
     <string name="error_catalog">Não foi possível carregar comandos.json.</string>
     <string name="retry">Tentar novamente</string>
 
-    <!-- Editor de comando -->
+    <!-- Editor de comando / combo / prompt -->
     <string name="editor_title_new">Novo comando</string>
-    <string name="editor_title_edit">Editar comando</string>
+    <string name="editor_title_new_combo">Novo combo</string>
+    <string name="editor_title_new_prompt">Novo prompt</string>
+    <string name="editor_title_edit">Editar item</string>
+    <string name="editor_mode_command">Comando</string>
+    <string name="editor_mode_combo">Combo</string>
+    <string name="editor_mode_prompt">Prompt</string>
     <string name="editor_field_cmd">Comando (iniciado com /)</string>
     <string name="editor_field_cmd_hint">/meucomando</string>
+    <string name="editor_field_combo_cmd">Combinação de comandos</string>
+    <string name="editor_field_combo_hint">/comando1 + /comando2</string>
+    <string name="editor_field_prompt_cmd">Identificador do prompt (com /)</string>
+    <string name="editor_field_prompt_cmd_hint">/meuprompt</string>
     <string name="editor_field_cat">Categoria</string>
     <string name="editor_field_sub">Subcategoria</string>
     <string name="editor_field_sub_hint">Ex.: Organização, Texto, Código</string>
     <string name="editor_field_objectives">Objetivo / Finalidade (separe por vírgula)</string>
     <string name="editor_field_objectives_hint">Ex.: Resumir, Criar, Analisar</string>
-    <string name="editor_field_desc">Descrição breve</string>
-    <string name="editor_field_example">Exemplo de uso</string>
+    <string name="editor_field_desc">Descrição</string>
+    <string name="editor_field_example">Exemplo</string>
     <string name="editor_field_prompt">Prompt completo</string>
-    <string name="editor_save">Salvar comando</string>
+    <string name="editor_save">Salvar</string>
     <string name="editor_cancel">Cancelar</string>
     <string name="editor_error_cmd_required">Informe o comando.</string>
     <string name="editor_error_desc_required">Informe uma breve descrição.</string>
@@ -98,11 +109,4 @@
     <string name="import_message">Encontrados %1$d comandos personalizados/editados e %2$d favoritos neste arquivo. Como deseja importar?</string>
     <string name="import_merge">Mesclar</string>
     <string name="import_replace">Substituir tudo</string>
-
-    <string name="msg_backup_exported">Backup salvo com sucesso (%1$d comandos).</string>
-    <string name="msg_backup_imported">Backup importado com sucesso!</string>
-    <string name="msg_backup_error">Erro ao processar o arquivo de backup.</string>
-    <string name="msg_command_saved">Comando salvo na biblioteca.</string>
-    <string name="msg_command_deleted">Comando excluído.</string>
-    <string name="msg_command_restored">Comando restaurado ao original.</string>
 </resources>

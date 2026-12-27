@@ -14,14 +14,17 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,8 +35,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -42,7 +47,9 @@ import com.example.data.CatalogCategory
 import com.example.data.CommandDraft
 import com.example.data.CommandRecord
 import com.example.data.TextSearch
+import com.example.ui.EditorMode
 import com.example.ui.theme.CommandCodeStyle
+import com.example.ui.theme.LocalBibliotecaExtras
 import com.example.ui.theme.PromptMonoStyle
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -51,16 +58,44 @@ fun CommandEditorDialog(
     categories: List<CatalogCategory>,
     availableObjectives: List<String>,
     editingRecord: CommandRecord?,
+    initialMode: EditorMode,
     onSave: (CommandDraft) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val extras = LocalBibliotecaExtras.current
     val isEditing = editingRecord != null
+
+    var selectedMode by remember(editingRecord, initialMode) {
+        mutableStateOf(
+            when {
+                editingRecord?.isCombo == true -> EditorMode.COMBO
+                editingRecord?.cat == "prompts" -> EditorMode.PROMPT
+                editingRecord != null -> EditorMode.COMMAND
+                else -> initialMode
+            },
+        )
+    }
+
     var cmd by remember(editingRecord) { mutableStateOf(editingRecord?.cmd ?: "/") }
-    var selectedCatKey by remember(editingRecord) {
-        mutableStateOf(editingRecord?.cat ?: categories.firstOrNull()?.k ?: "prompts")
+    var selectedCatKey by remember(editingRecord, initialMode) {
+        mutableStateOf(
+            editingRecord?.cat ?: when (initialMode) {
+                EditorMode.COMBO -> "combos"
+                EditorMode.PROMPT -> "prompts"
+                EditorMode.COMMAND -> categories.firstOrNull { it.k != "combos" }?.k ?: "prompts"
+            },
+        )
     }
     var catMenuExpanded by remember { mutableStateOf(false) }
-    var sub by remember(editingRecord) { mutableStateOf(editingRecord?.sub ?: "") }
+    var sub by remember(editingRecord, initialMode) {
+        mutableStateOf(
+            editingRecord?.sub ?: when (initialMode) {
+                EditorMode.COMBO -> "Combos"
+                EditorMode.PROMPT -> "Prompts personalizados"
+                EditorMode.COMMAND -> ""
+            },
+        )
+    }
     var objetivosText by remember(editingRecord) {
         mutableStateOf(editingRecord?.objetivos?.joinToString(", ") ?: "Criar")
     }
@@ -81,6 +116,55 @@ fun CommandEditorDialog(
         objetivosText.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
     }
 
+    val fieldColors = if (extras.isGlassBlue) {
+        OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = Color(0x47072866),
+            unfocusedContainerColor = Color(0x36072866),
+            focusedBorderColor = Color.White,
+            unfocusedBorderColor = Color(0x73FFFFFF),
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedLabelColor = Color.White,
+            unfocusedLabelColor = Color(0xE0F0F6FF),
+            focusedPlaceholderColor = Color(0xBFD6E9FF),
+            unfocusedPlaceholderColor = Color(0xBFD6E9FF),
+            cursorColor = Color.White,
+            errorBorderColor = Color(0xFFFFB4B4),
+            errorLabelColor = Color(0xFFFFD0D0),
+            errorSupportingTextColor = Color(0xFFFFD0D0),
+        )
+    } else {
+        OutlinedTextFieldDefaults.colors()
+    }
+
+    val chipColors = if (extras.isGlassBlue) {
+        FilterChipDefaults.filterChipColors(
+            selectedContainerColor = Color(0xFF09327A),
+            selectedLabelColor = Color.White,
+            containerColor = Color(0x36072866),
+            labelColor = Color(0xFFEAF2FF),
+        )
+    } else {
+        FilterChipDefaults.filterChipColors()
+    }
+
+    val cmdLabel = when (selectedMode) {
+        EditorMode.COMBO -> stringResource(R.string.editor_field_combo_cmd)
+        EditorMode.PROMPT -> stringResource(R.string.editor_field_prompt_cmd)
+        EditorMode.COMMAND -> stringResource(R.string.editor_field_cmd)
+    }
+    val cmdHint = when (selectedMode) {
+        EditorMode.COMBO -> stringResource(R.string.editor_field_combo_hint)
+        EditorMode.PROMPT -> stringResource(R.string.editor_field_prompt_cmd_hint)
+        EditorMode.COMMAND -> stringResource(R.string.editor_field_cmd_hint)
+    }
+    val dialogTitle = when {
+        isEditing -> stringResource(R.string.editor_title_edit)
+        selectedMode == EditorMode.COMBO -> stringResource(R.string.editor_title_new_combo)
+        selectedMode == EditorMode.PROMPT -> stringResource(R.string.editor_title_new_prompt)
+        else -> stringResource(R.string.editor_title_new)
+    }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -91,8 +175,8 @@ fun CommandEditorDialog(
                 .padding(16.dp)
                 .widthIn(max = 600.dp),
             shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 2.dp,
+            color = extras.modalSurface,
+            tonalElevation = 0.dp,
         ) {
             Column(
                 modifier = Modifier
@@ -100,16 +184,63 @@ fun CommandEditorDialog(
                     .padding(20.dp),
             ) {
                 Text(
-                    text = if (isEditing) {
-                        stringResource(R.string.editor_title_edit)
-                    } else {
-                        stringResource(R.string.editor_title_new)
-                    },
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = dialogTitle,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = extras.whiteText,
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                // Type selector when creating a new card (Comando / Combo / Prompt)
+                if (!isEditing) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf(
+                            EditorMode.COMMAND to stringResource(R.string.editor_mode_command),
+                            EditorMode.COMBO to stringResource(R.string.editor_mode_combo),
+                            EditorMode.PROMPT to stringResource(R.string.editor_mode_prompt),
+                        ).forEach { (mode, label) ->
+                            FilterChip(
+                                selected = selectedMode == mode,
+                                onClick = {
+                                    selectedMode = mode
+                                    when (mode) {
+                                        EditorMode.COMBO -> {
+                                            selectedCatKey = "combos"
+                                            if (sub.isBlank() || sub == "Prompts personalizados") sub = "Combos"
+                                        }
+                                        EditorMode.PROMPT -> {
+                                            selectedCatKey = "prompts"
+                                            if (sub.isBlank() || sub == "Combos") sub = "Prompts personalizados"
+                                        }
+                                        EditorMode.COMMAND -> {
+                                            if (selectedCatKey == "combos" || selectedCatKey == "prompts") {
+                                                selectedCatKey = categories.firstOrNull { it.k != "combos" && it.k != "prompts" }?.k ?: "prompts"
+                                            }
+                                            if (sub == "Combos" || sub == "Prompts personalizados") sub = ""
+                                        }
+                                    }
+                                },
+                                label = {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = if (selectedMode == mode) FontWeight.Bold else FontWeight.Medium,
+                                        ),
+                                    )
+                                },
+                                colors = chipColors,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("editor_mode_${mode.name.lowercase()}"),
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Column(
                     modifier = Modifier
@@ -117,23 +248,76 @@ fun CommandEditorDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // 1. Comando / Combinação / Identificador (exact card order)
                     OutlinedTextField(
                         value = cmd,
                         onValueChange = {
                             cmd = it
                             cmdError = null
                         },
-                        label = { Text(stringResource(R.string.editor_field_cmd)) },
-                        placeholder = { Text(stringResource(R.string.editor_field_cmd_hint)) },
+                        label = { Text(cmdLabel) },
+                        placeholder = { Text(cmdHint) },
                         isError = cmdError != null,
                         supportingText = cmdError?.let { { Text(it) } },
                         singleLine = true,
-                        textStyle = CommandCodeStyle,
+                        textStyle = CommandCodeStyle.copy(color = extras.whiteText),
+                        colors = fieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("editor_cmd_input"),
                     )
 
+                    // 2. Descrição
+                    OutlinedTextField(
+                        value = desc,
+                        onValueChange = {
+                            desc = it
+                            descError = null
+                        },
+                        label = { Text(stringResource(R.string.editor_field_desc)) },
+                        isError = descError != null,
+                        supportingText = descError?.let { { Text(it) } },
+                        minLines = 2,
+                        maxLines = 4,
+                        colors = fieldColors,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("editor_desc_input"),
+                    )
+
+                    // 3. Exemplo
+                    OutlinedTextField(
+                        value = exemplo,
+                        onValueChange = { exemplo = it },
+                        label = { Text(stringResource(R.string.editor_field_example)) },
+                        minLines = 2,
+                        maxLines = 4,
+                        colors = fieldColors,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("editor_example_input"),
+                    )
+
+                    // 4. Prompt completo
+                    OutlinedTextField(
+                        value = prompt,
+                        onValueChange = {
+                            prompt = it
+                            promptError = null
+                        },
+                        label = { Text(stringResource(R.string.editor_field_prompt)) },
+                        isError = promptError != null,
+                        supportingText = promptError?.let { { Text(it) } },
+                        textStyle = PromptMonoStyle.copy(color = extras.whiteText),
+                        minLines = 4,
+                        maxLines = 8,
+                        colors = fieldColors,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("editor_prompt_input"),
+                    )
+
+                    // Metadata matching the card standard (Categoria, Subcategoria, Objetivos)
                     ExposedDropdownMenuBox(
                         expanded = catMenuExpanded,
                         onExpandedChange = { catMenuExpanded = it },
@@ -146,6 +330,7 @@ fun CommandEditorDialog(
                             trailingIcon = {
                                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = catMenuExpanded)
                             },
+                            colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .menuAnchor(MenuAnchorType.PrimaryNotEditable),
@@ -153,10 +338,11 @@ fun CommandEditorDialog(
                         ExposedDropdownMenu(
                             expanded = catMenuExpanded,
                             onDismissRequest = { catMenuExpanded = false },
+                            containerColor = extras.modalSurface,
                         ) {
                             categories.forEach { cat ->
                                 DropdownMenuItem(
-                                    text = { Text("${cat.e} ${cat.n}") },
+                                    text = { Text("${cat.e} ${cat.n}", color = extras.whiteText) },
                                     onClick = {
                                         selectedCatKey = cat.k
                                         catMenuExpanded = false
@@ -172,6 +358,7 @@ fun CommandEditorDialog(
                         label = { Text(stringResource(R.string.editor_field_sub)) },
                         placeholder = { Text(stringResource(R.string.editor_field_sub_hint)) },
                         singleLine = true,
+                        colors = fieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("editor_sub_input"),
@@ -184,6 +371,7 @@ fun CommandEditorDialog(
                             label = { Text(stringResource(R.string.editor_field_objectives)) },
                             placeholder = { Text(stringResource(R.string.editor_field_objectives_hint)) },
                             singleLine = true,
+                            colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("editor_objectives_input"),
@@ -200,6 +388,7 @@ fun CommandEditorDialog(
                                     }
                                     FilterChip(
                                         selected = selected,
+                                        colors = chipColors,
                                         onClick = {
                                             val mutable = parsedObjectives.toMutableList()
                                             val idx = mutable.indexOfFirst {
@@ -214,50 +403,6 @@ fun CommandEditorDialog(
                             }
                         }
                     }
-
-                    OutlinedTextField(
-                        value = desc,
-                        onValueChange = {
-                            desc = it
-                            descError = null
-                        },
-                        label = { Text(stringResource(R.string.editor_field_desc)) },
-                        isError = descError != null,
-                        supportingText = descError?.let { { Text(it) } },
-                        minLines = 2,
-                        maxLines = 4,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("editor_desc_input"),
-                    )
-
-                    OutlinedTextField(
-                        value = exemplo,
-                        onValueChange = { exemplo = it },
-                        label = { Text(stringResource(R.string.editor_field_example)) },
-                        minLines = 2,
-                        maxLines = 4,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("editor_example_input"),
-                    )
-
-                    OutlinedTextField(
-                        value = prompt,
-                        onValueChange = {
-                            prompt = it
-                            promptError = null
-                        },
-                        label = { Text(stringResource(R.string.editor_field_prompt)) },
-                        isError = promptError != null,
-                        supportingText = promptError?.let { { Text(it) } },
-                        textStyle = PromptMonoStyle,
-                        minLines = 4,
-                        maxLines = 8,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("editor_prompt_input"),
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -269,6 +414,7 @@ fun CommandEditorDialog(
                 ) {
                     TextButton(
                         onClick = onDismiss,
+                        colors = ButtonDefaults.textButtonColors(contentColor = extras.whiteText),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.editor_cancel))
@@ -290,26 +436,45 @@ fun CommandEditorDialog(
                                 valid = false
                             }
                             if (valid) {
+                                val resolvedCat = when {
+                                    selectedMode == EditorMode.COMBO && selectedCatKey.isBlank() -> "combos"
+                                    selectedMode == EditorMode.PROMPT && selectedCatKey.isBlank() -> "prompts"
+                                    else -> selectedCatKey
+                                }
+                                val defaultSub = when (selectedMode) {
+                                    EditorMode.COMBO -> "Combos"
+                                    EditorMode.PROMPT -> "Prompts personalizados"
+                                    EditorMode.COMMAND -> "Geral"
+                                }
                                 onSave(
                                     CommandDraft(
                                         originalKey = editingRecord?.key,
                                         cmd = TextSearch.ensureLeadingSlash(cmd),
-                                        cat = selectedCatKey,
-                                        sub = sub.trim().ifBlank { "Geral" },
+                                        cat = resolvedCat,
+                                        sub = sub.trim().ifBlank { defaultSub },
                                         objetivos = parsedObjectives,
                                         desc = desc.trim(),
                                         exemplo = exemplo.trim(),
                                         prompt = prompt.trim(),
                                         uso = editingRecord?.uso.orEmpty(),
+                                        isCombo = selectedMode == EditorMode.COMBO || cmd.contains(" + "),
                                     ),
                                 )
                             }
+                        },
+                        colors = if (extras.isGlassBlue) {
+                            ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF09327A),
+                                contentColor = Color.White,
+                            )
+                        } else {
+                            ButtonDefaults.buttonColors()
                         },
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("editor_save_button"),
                     ) {
-                        Text(stringResource(R.string.editor_save))
+                        Text(stringResource(R.string.editor_save), fontWeight = FontWeight.Bold)
                     }
                 }
             }

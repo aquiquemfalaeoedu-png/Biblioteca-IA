@@ -157,6 +157,7 @@ data class CommandDraft(
     val exemplo: String,
     val prompt: String,
     val uso: String = "",
+    val isCombo: Boolean? = null,
 )
 
 data class BackupImportPreview(

@@ -95,14 +95,21 @@ val Typography = Typography(
 
 val CommandCodeStyle = TextStyle(
     fontFamily = JetBrainsMono,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-    lineHeight = 19.sp,
+    fontWeight = FontWeight.Bold,
+    fontSize = 15.5.sp,
+    lineHeight = 20.sp,
+)
+
+val CardDescriptionStyle = TextStyle(
+    fontFamily = PlusJakartaSans,
+    fontWeight = FontWeight.Bold,
+    fontSize = 15.5.sp,
+    lineHeight = 23.5.sp,
 )
 
 val PromptMonoStyle = TextStyle(
     fontFamily = JetBrainsMono,
     fontWeight = FontWeight.Normal,
-    fontSize = 12.5.sp,
-    lineHeight = 18.5.sp,
+    fontSize = 13.sp,
+    lineHeight = 19.5.sp,
 )

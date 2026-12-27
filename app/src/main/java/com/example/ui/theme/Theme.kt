@@ -12,7 +12,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-private val LightColorScheme = lightColorScheme(
+// Luminous frosted blue glass scheme (default — replaces white background)
+private val BlueGlassColorScheme = lightColorScheme(
     primary = BluePrimaryLight,
     onPrimary = OnBluePrimaryLight,
     primaryContainer = BlueContainerLight,
@@ -27,15 +28,15 @@ private val LightColorScheme = lightColorScheme(
     onTertiaryContainer = OnTealContainerLight,
     background = BackgroundLight,
     onBackground = OnSurfaceLight,
-    surface = SurfaceLight,
+    surface = SurfaceDialogLight,
     onSurface = OnSurfaceLight,
     surfaceVariant = SurfaceVariantLight,
     onSurfaceVariant = OnSurfaceVariantLight,
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8FBFF),
+    surfaceContainerLowest = GlassBlueDeep,
+    surfaceContainerLow = GlassBlueTop,
     surfaceContainer = SurfaceCardLight,
-    surfaceContainerHigh = SurfaceVariantLight,
-    surfaceContainerHighest = Color(0xFFDAE9FA),
+    surfaceContainerHigh = SurfaceDialogLight,
+    surfaceContainerHighest = GlassBlueBright,
     outline = OutlineLight,
     outlineVariant = OutlineVariantLight,
     error = ErrorLight,
@@ -59,7 +60,7 @@ private val DarkColorScheme = darkColorScheme(
     onTertiaryContainer = OnTealContainerDark,
     background = BackgroundDark,
     onBackground = OnSurfaceDark,
-    surface = SurfaceDark,
+    surface = SurfaceDialogDark,
     onSurface = OnSurfaceDark,
     surfaceVariant = SurfaceVariantDark,
     onSurfaceVariant = OnSurfaceVariantDark,
@@ -77,42 +78,77 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 data class BibliotecaExtras(
+    val isGlassBlue: Boolean,
     val starColor: Color,
     val successColor: Color,
     val promptBoxColor: Color,
+    val modalSurface: Color,
     val outlineDeep: Color,
+    val cardBorder: Color,
     val whiteText: Color,
+    val descriptionText: Color,
     val brandGradient: Brush,
+    val commandTagGradient: Brush,
     val headerGradient: Brush,
+    val pageBackgroundGradient: Brush,
     val softBlueGradient: Brush,
+    val commandCardGradient: Brush,
 )
 
 private val DefaultBrandGradient = Brush.linearGradient(
-    colors = listOf(BrandBlueBright, BrandBlueLogo, BrandBlueMain, BrandBlueMid),
+    colors = listOf(BrandBlueStrong, BrandBlueStrongDark),
 )
 
-private val DefaultHeaderGradient = Brush.horizontalGradient(
-    colors = listOf(BrandBlueBright, BrandBlueLogo, BrandBlueMid),
+private val DefaultCommandTagGradient = Brush.horizontalGradient(
+    colors = listOf(BrandBlueStrong, BrandBlueStrongDark),
 )
 
-private val LightSoftBlueGradient = Brush.verticalGradient(
-    colors = listOf(Color(0xFFFFFFFF), Color(0xFFEEF5FF)),
+private val GlassHeaderGradient = Brush.horizontalGradient(
+    colors = listOf(GlassBlueDeep, GlassBlueTop, GlassBlueBright),
+)
+
+private val GlassPageGradient = Brush.verticalGradient(
+    colors = listOf(GlassBlueTop, GlassBlueMid, GlassBlueBright, GlassBlueLight),
+)
+
+private val GlassCardSoftGradient = Brush.verticalGradient(
+    colors = listOf(Color(0x36FFFFFF), Color(0x21FFFFFF)),
+)
+
+// ~20% lighter/softer blue tone strictly for command cards background
+private val GlassCommandCardGradient = Brush.verticalGradient(
+    colors = listOf(Color(0x4CFFFFFF), Color(0x3AFFFFFF)),
+)
+
+private val DarkPageGradient = Brush.verticalGradient(
+    colors = listOf(BrandBlackBg, Color(0xFF070B12)),
 )
 
 private val DarkSoftBlueGradient = Brush.verticalGradient(
     colors = listOf(Color(0xFF111A2B), Color(0xFF0B111E)),
 )
 
+private val DarkCommandCardGradient = Brush.verticalGradient(
+    colors = listOf(Color(0xFF182235), Color(0xFF131B2B)),
+)
+
 val LocalBibliotecaExtras = staticCompositionLocalOf {
     BibliotecaExtras(
+        isGlassBlue = true,
         starColor = StarAmberLight,
         successColor = SuccessGreenLight,
         promptBoxColor = PromptBoxLight,
-        outlineDeep = BrandBlueOutline,
+        modalSurface = SurfaceDialogLight,
+        outlineDeep = OutlineLight,
+        cardBorder = OutlineLight,
         whiteText = BrandWhiteText,
+        descriptionText = BrandWhiteText,
         brandGradient = DefaultBrandGradient,
-        headerGradient = DefaultHeaderGradient,
-        softBlueGradient = LightSoftBlueGradient,
+        commandTagGradient = DefaultCommandTagGradient,
+        headerGradient = GlassHeaderGradient,
+        pageBackgroundGradient = GlassPageGradient,
+        softBlueGradient = GlassCardSoftGradient,
+        commandCardGradient = GlassCommandCardGradient,
     )
 }
 
@@ -128,17 +164,44 @@ fun BibliotecaIATheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    val extras = BibliotecaExtras(
-        starColor = if (darkTheme) StarAmberDark else StarAmberLight,
-        successColor = if (darkTheme) SuccessGreenDark else SuccessGreenLight,
-        promptBoxColor = if (darkTheme) PromptBoxDark else PromptBoxLight,
-        outlineDeep = BrandBlueOutline,
-        whiteText = BrandWhiteText,
-        brandGradient = DefaultBrandGradient,
-        headerGradient = DefaultHeaderGradient,
-        softBlueGradient = if (darkTheme) DarkSoftBlueGradient else LightSoftBlueGradient,
-    )
+    val colorScheme = if (darkTheme) DarkColorScheme else BlueGlassColorScheme
+    val extras = if (darkTheme) {
+        BibliotecaExtras(
+            isGlassBlue = false,
+            starColor = StarAmberDark,
+            successColor = SuccessGreenDark,
+            promptBoxColor = PromptBoxDark,
+            modalSurface = SurfaceDialogDark,
+            outlineDeep = BrandBlueOutline,
+            cardBorder = OutlineVariantDark,
+            whiteText = BrandSoftWhite,
+            descriptionText = BrandSoftWhite,
+            brandGradient = Brush.linearGradient(listOf(GlassBlueBright, GlassBlueMid, BrandBlueStrong)),
+            commandTagGradient = DefaultCommandTagGradient,
+            headerGradient = Brush.horizontalGradient(listOf(GlassBlueBright, GlassBlueMid, BrandBlueStrong)),
+            pageBackgroundGradient = DarkPageGradient,
+            softBlueGradient = DarkSoftBlueGradient,
+            commandCardGradient = DarkCommandCardGradient,
+        )
+    } else {
+        BibliotecaExtras(
+            isGlassBlue = true,
+            starColor = StarAmberLight,
+            successColor = SuccessGreenLight,
+            promptBoxColor = PromptBoxLight,
+            modalSurface = SurfaceDialogLight,
+            outlineDeep = Color(0x88FFFFFF),
+            cardBorder = Color(0x5EFFFFFF),
+            whiteText = BrandWhiteText,
+            descriptionText = BrandWhiteText,
+            brandGradient = DefaultBrandGradient,
+            commandTagGradient = DefaultCommandTagGradient,
+            headerGradient = GlassHeaderGradient,
+            pageBackgroundGradient = GlassPageGradient,
+            softBlueGradient = GlassCardSoftGradient,
+            commandCardGradient = GlassCommandCardGradient,
+        )
+    }
 
     CompositionLocalProvider(LocalBibliotecaExtras provides extras) {
         MaterialTheme(

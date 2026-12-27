@@ -85,19 +85,20 @@ class CommandRepository(
             .distinct()
             .ifEmpty { listOf("Criar") }
 
+        val resolvedIsCombo = draft.isCombo ?: (cleanCmd.contains(" + ") || draft.cat == "combos")
         val entity = UserCommandEntity(
             commandKey = newKey,
             cmd = cleanCmd,
             desc = draft.desc.trim(),
-            cat = draft.cat.ifBlank { "prompts" },
-            sub = draft.sub.trim().ifBlank { "Geral" },
+            cat = if (resolvedIsCombo && draft.cat.isBlank()) "combos" else draft.cat.ifBlank { "prompts" },
+            sub = draft.sub.trim().ifBlank { if (resolvedIsCombo) "Combos" else "Geral" },
             objetivosCsv = normalizedObjectives.joinToString(LIST_DELIMITER),
             uso = draft.uso.trim(),
             passosJoined = "",
             exemplo = draft.exemplo.trim(),
             prompt = draft.prompt.trim(),
             dif = "",
-            isCombo = cleanCmd.contains(" + "),
+            isCombo = resolvedIsCombo,
             isCustom = !isKnownBase,
             isDeleted = false,
             updatedAt = now,

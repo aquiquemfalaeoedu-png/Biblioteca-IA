@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.CatalogCategory
 import com.example.ui.FilterState
+import com.example.ui.theme.BrandBlueStrong
 import com.example.ui.theme.LocalBibliotecaExtras
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -62,7 +64,7 @@ fun FilterSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = extras.modalSurface,
     ) {
         Column(
             modifier = Modifier
@@ -108,24 +110,24 @@ fun FilterSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    val filterChipColors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = BrandBlueStrong,
+                        selectedLabelColor = extras.whiteText,
+                        containerColor = if (extras.isGlassBlue) Color(0x36072866) else MaterialTheme.colorScheme.surfaceVariant,
+                        labelColor = extras.whiteText,
+                    )
                     FilterChip(
                         selected = filters.objective == null,
                         onClick = { onSelectObjective(null) },
                         label = { Text(stringResource(R.string.filter_objective_all)) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                            selectedLabelColor = extras.whiteText,
-                        ),
+                        colors = filterChipColors,
                     )
                     objectives.forEach { obj ->
                         FilterChip(
                             selected = filters.objective == obj,
                             onClick = { onSelectObjective(obj) },
                             label = { Text(obj) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = extras.whiteText,
-                            ),
+                            colors = filterChipColors,
                         )
                     }
                 }

@@ -11,6 +11,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,16 +36,14 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,13 +56,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.ComboVisualPreviews
+import com.example.data.CommandEmojiMapper
 import com.example.data.CommandRecord
+import com.example.ui.theme.CardDescriptionStyle
 import com.example.ui.theme.CommandCodeStyle
 import com.example.ui.theme.LocalBibliotecaExtras
 import com.example.ui.theme.PromptMonoStyle
@@ -91,6 +93,14 @@ fun CommandCard(
     var expanded by remember(record.key) { mutableStateOf(false) }
     var customTopic by remember(record.key) { mutableStateOf("") }
     var copiedTarget by remember(record.key) { mutableStateOf(CopiedTarget.NONE) }
+    var showZoomPreview by remember(record.key) { mutableStateOf(false) }
+
+    val commandEmoji = remember(record.key, record.cmd, record.sub, record.desc, record.cat) {
+        CommandEmojiMapper.emojiFor(record)
+    }
+    val visualPreview = remember(record.key, record.isCombo, record.cmd) {
+        ComboVisualPreviews.forRecord(record)
+    }
 
     val extras = LocalBibliotecaExtras.current
 
@@ -105,49 +115,71 @@ fun CommandCard(
         record.resolvedPrompt(customTopic)
     }
 
+    val collapseInteractionSource = remember(record.key) { MutableInteractionSource() }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(animationSpec = tween(durationMillis = 200))
             .testTag("command_card_${record.key.replace(" ", "_").removePrefix("/")}"),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(14.dp),
+        color = Color.Transparent,
         border = BorderStroke(
             width = if (record.isFavorite) 1.5.dp else 1.dp,
-            color = if (record.isFavorite) {
-                extras.starColor.copy(alpha = 0.75f)
-            } else {
-                extras.outlineDeep.copy(alpha = 0.18f)
-            },
+            color = if (record.isFavorite) extras.starColor.copy(alpha = 0.85f) else extras.cardBorder,
         ),
-        shadowElevation = 1.dp,
+        shadowElevation = 0.dp,
         tonalElevation = 0.dp,
     ) {
-        Column(modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 6.dp)) {
-            // Closed Card Header: ONLY command name + favorite star
+        Column(
+            modifier = Modifier
+                .background(extras.commandCardGradient)
+                .clickable(
+                    enabled = expanded,
+                    interactionSource = collapseInteractionSource,
+                    indication = null,
+                    onClickLabel = stringResource(R.string.card_show_less),
+                    onClick = { expanded = false },
+                )
+                .padding(
+                    start = 15.dp,
+                    end = 6.dp,
+                    top = 7.dp,
+                    bottom = 2.dp,
+                ),
+        ) {
+            // 1. Strong royal-blue /comando tag (white bold mono 15.5sp) + discreet Favorite star
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = androidx.compose.ui.graphics.Color.Transparent,
-                    border = BorderStroke(1.dp, extras.outlineDeep.copy(alpha = 0.45f)),
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, Color(0x66FFFFFF)),
                     modifier = Modifier.weight(1f, fill = false),
                 ) {
                     Box(
                         modifier = Modifier
-                            .background(extras.brandGradient)
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                            .background(extras.commandTagGradient)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text(
-                            text = record.cmd,
-                            style = CommandCodeStyle,
-                            color = extras.whiteText,
-                            maxLines = if (expanded) Int.MAX_VALUE else 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text(
+                                text = commandEmoji,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.align(Alignment.CenterVertically),
+                            )
+                            Text(
+                                text = record.cmd,
+                                style = CommandCodeStyle,
+                                color = Color.White,
+                            )
+                        }
                     }
                 }
 
@@ -162,35 +194,37 @@ fun CommandCard(
                         } else {
                             stringResource(R.string.card_favorite_add)
                         },
-                        tint = if (record.isFavorite) extras.starColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp),
+                        tint = if (record.isFavorite) {
+                            extras.starColor
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f)
+                        },
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
 
-            // Short description
+            // 2. Full description — ALWAYS bold (700), 15.5sp, #263238 high contrast, lineHeight ~1.52
             Text(
                 text = record.desc,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = if (expanded) Int.MAX_VALUE else 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(end = 10.dp, top = 4.dp),
+                style = CardDescriptionStyle,
+                color = extras.descriptionText,
+                modifier = Modifier.padding(end = 10.dp, top = 2.dp, bottom = 2.dp),
             )
 
-            // Compact action row on closed card: ONLY "Copiar prompt" and "Ver detalhes" (48dp touch targets)
+            // 3. Ultra-compact "Copiar Prompt" (26dp visual pill) + 4. discreet "Ver detalhes"
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = 8.dp, top = 4.dp),
+                    .padding(end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                CompactCopyButton(
+                CompactOutlinedCopyButton(
                     label = stringResource(R.string.card_copy_prompt),
                     copiedLabel = stringResource(R.string.card_copied),
                     isCopied = copiedTarget == CopiedTarget.PROMPT,
-                    isPrimary = true,
+                    isAccent = true,
                     onClick = {
                         copiedTarget = CopiedTarget.PROMPT
                         onCopy("Prompt", effectivePrompt)
@@ -200,7 +234,10 @@ fun CommandCard(
 
                 TextButton(
                     onClick = { expanded = !expanded },
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = extras.whiteText.copy(alpha = 0.9f),
+                    ),
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("expand_details_button"),
@@ -211,18 +248,18 @@ fun CommandCard(
                         } else {
                             stringResource(R.string.card_show_more)
                         },
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     )
                     Spacer(modifier = Modifier.width(2.dp))
                     Icon(
                         imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                 }
             }
 
-            // Expanded Details: example, full prompt, copy command, metadata, edit & delete (no internal scroll!)
+            // Expanded Details (no internal scroll — scrolls with page)
             AnimatedVisibility(
                 visible = expanded,
                 enter = expandVertically(tween(200)) + fadeIn(tween(180)),
@@ -231,7 +268,7 @@ fun CommandCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(end = 10.dp, bottom = 10.dp),
+                        .padding(end = 10.dp, bottom = 12.dp),
                 ) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
@@ -252,20 +289,20 @@ fun CommandCard(
                         if (record.isCombo) {
                             StatusBadge(
                                 label = stringResource(R.string.badge_combo),
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                containerColor = if (extras.isGlassBlue) Color(0x5E09327A) else MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         } else if (record.isCustom) {
                             StatusBadge(
                                 label = stringResource(R.string.badge_custom),
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                containerColor = if (extras.isGlassBlue) Color(0x5E09327A) else MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         } else if (record.isModified) {
                             StatusBadge(
                                 label = stringResource(R.string.badge_modified),
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = if (extras.isGlassBlue) Color(0x5E09327A) else MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                     }
@@ -279,45 +316,58 @@ fun CommandCard(
                         ) {
                             record.objetivos.forEach { obj ->
                                 Surface(
-                                    shape = RoundedCornerShape(999.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (extras.isGlassBlue) Color(0x3B09327A) else Color(0x28FFFFFF),
+                                    border = BorderStroke(0.8.dp, Color(0x52FFFFFF)),
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
+                                        .clip(RoundedCornerShape(6.dp))
                                         .clickable { onObjectiveClick(obj) },
                                 ) {
                                     Text(
                                         text = obj,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                        color = extras.whiteText,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                     )
                                 }
                             }
                         }
                     }
 
-                    // Example
+                    // Example — dark translucent cobalt box so white text is crystal clear
                     if (record.exemplo.isNotBlank()) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                                .background(extras.promptBoxColor)
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                         ) {
                             Text(
                                 text = stringResource(R.string.card_example_label).uppercase(),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary,
+                                color = if (extras.isGlassBlue) Color(0xFFD6E9FF) else MaterialTheme.colorScheme.primary,
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = record.exemplo,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    lineHeight = CardDescriptionStyle.lineHeight,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                color = extras.whiteText,
                             )
                         }
+                    }
+
+                    // Visual expected-result preview section (matching commands & combos)
+                    if (visualPreview != null) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        ComboPreviewSection(
+                            preview = visualPreview,
+                            onOpenZoom = { showZoomPreview = true },
+                        )
                     }
 
                     // Full prompt
@@ -332,14 +382,28 @@ fun CommandCard(
                         Text(
                             text = stringResource(R.string.card_prompt_label).uppercase(),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = if (extras.isGlassBlue) Color(0xFFD6E9FF) else MaterialTheme.colorScheme.primary,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = effectivePrompt,
                             style = PromptMonoStyle,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = extras.whiteText,
                         )
+                        if (record.isCombo || visualPreview != null) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            CompactOutlinedCopyButton(
+                                label = stringResource(R.string.card_copy_prompt),
+                                copiedLabel = stringResource(R.string.card_copied),
+                                isCopied = copiedTarget == CopiedTarget.PROMPT,
+                                isAccent = true,
+                                onClick = {
+                                    copiedTarget = CopiedTarget.PROMPT
+                                    onCopy("Prompt", effectivePrompt)
+                                },
+                                modifier = Modifier.testTag("combo_detail_copy_prompt_button"),
+                            )
+                        }
                     }
 
                     // Optional topic customization
@@ -352,6 +416,23 @@ fun CommandCard(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.medium,
+                        colors = if (extras.isGlassBlue) {
+                            OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = Color(0x3D072866),
+                                unfocusedContainerColor = Color(0x2E072866),
+                                focusedBorderColor = Color.White,
+                                unfocusedBorderColor = Color(0x73FFFFFF),
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedLabelColor = Color.White,
+                                unfocusedLabelColor = Color(0xE0F0F6FF),
+                                focusedPlaceholderColor = Color(0xBFD6E9FF),
+                                unfocusedPlaceholderColor = Color(0xBFD6E9FF),
+                                cursorColor = Color.White,
+                            )
+                        } else {
+                            OutlinedTextFieldDefaults.colors()
+                        },
                     )
 
                     if (record.passos.isNotEmpty()) {
@@ -365,7 +446,7 @@ fun CommandCard(
                         record.passos.forEachIndexed { index, step ->
                             Text(
                                 text = "${index + 1}. $step",
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 2.dp),
                             )
@@ -382,7 +463,7 @@ fun CommandCard(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = record.dif,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -403,39 +484,46 @@ fun CommandCard(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             relatedCmds.forEach { rel ->
+                                val relEmoji = remember(rel) {
+                                    CommandEmojiMapper.emojiForCommandName(rel)
+                                }
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (extras.isGlassBlue) Color(0x5209327A) else MaterialTheme.colorScheme.primaryContainer,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (extras.isGlassBlue) Color(0x66FFFFFF) else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                                    ),
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(6.dp))
                                         .clickable { onJumpToCommand(rel) },
                                 ) {
                                     Text(
-                                        text = rel,
+                                        text = "$relEmoji $rel",
                                         style = CommandCodeStyle.copy(
-                                            fontSize = MaterialTheme.typography.labelSmall.fontSize,
+                                            fontSize = MaterialTheme.typography.labelMedium.fontSize,
                                         ),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
                                     )
                                 }
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    // Detail actions: Copiar comando, Editar, Excluir (no "Copiar Ambos"!)
+                    // Detail actions: Copiar comando, Editar, Excluir
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        CompactCopyButton(
+                        CompactOutlinedCopyButton(
                             label = stringResource(R.string.card_copy_command),
                             copiedLabel = stringResource(R.string.card_copied),
                             isCopied = copiedTarget == CopiedTarget.COMMAND,
-                            isPrimary = false,
+                            isAccent = false,
                             onClick = {
                                 copiedTarget = CopiedTarget.COMMAND
                                 onCopy("Comando", record.cmd)
@@ -443,48 +531,77 @@ fun CommandCard(
                             modifier = Modifier.testTag("copy_command_button"),
                         )
 
-                        OutlinedButton(
-                            onClick = onEdit,
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        Box(
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = onEdit)
                                 .testTag("edit_command_button"),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Edit,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.card_edit),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .height(26.dp)
+                                        .padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Edit,
+                                        contentDescription = null,
+                                        tint = extras.whiteText,
+                                        modifier = Modifier.size(12.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.card_edit),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = extras.whiteText,
+                                    )
+                                }
+                            }
                         }
 
-                        OutlinedButton(
-                            onClick = onDelete,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error,
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        Box(
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = onDelete)
                                 .testTag("delete_command_button"),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.DeleteOutline,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.card_delete),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color.Transparent,
+                                border = BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.error.copy(alpha = 0.55f),
+                                ),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .height(26.dp)
+                                        .padding(horizontal = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.5.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.DeleteOutline,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(12.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.card_delete),
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                            }
                         }
 
                         if (record.isModified) {
@@ -498,7 +615,7 @@ fun CommandCard(
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     text = stringResource(R.string.card_restore),
                                     style = MaterialTheme.typography.labelLarge,
@@ -510,80 +627,84 @@ fun CommandCard(
             }
         }
     }
+
+    if (showZoomPreview && visualPreview != null) {
+        PreviewImageDialog(
+            preview = visualPreview,
+            commandName = "$commandEmoji ${record.cmd}",
+            onDismiss = { showZoomPreview = false },
+        )
+    }
 }
 
 @Composable
-private fun CompactCopyButton(
+private fun CompactOutlinedCopyButton(
     label: String,
     copiedLabel: String,
     isCopied: Boolean,
-    isPrimary: Boolean,
+    isAccent: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val extras = LocalBibliotecaExtras.current
-    val containerColor by animateColorAsState(
+    val borderColor by animateColorAsState(
         targetValue = when {
             isCopied -> extras.successColor
-            isPrimary -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceVariant
+            isAccent -> Color(0x99FFFFFF)
+            else -> Color(0x66FFFFFF)
         },
-        label = "copy_btn_bg",
+        label = "copy_border",
     )
     val contentColor by animateColorAsState(
         targetValue = when {
-            isCopied -> MaterialTheme.colorScheme.onPrimary
-            isPrimary -> MaterialTheme.colorScheme.onPrimary
-            else -> MaterialTheme.colorScheme.onSurface
+            isCopied -> extras.successColor
+            else -> extras.whiteText
         },
-        label = "copy_btn_fg",
+        label = "copy_fg",
+    )
+    val backgroundColor by animateColorAsState(
+        targetValue = when {
+            isCopied -> Color(0x33059669)
+            isAccent -> Color(0x22FFFFFF)
+            else -> Color(0x14FFFFFF)
+        },
+        label = "copy_bg",
     )
 
-    // Compact visual button height with 48.dp minimum interactive touch target
+    // Ultra-compact 26dp visual pill with invisible 48dp touch area
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(6.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = if (isPrimary && !isCopied) androidx.compose.ui.graphics.Color.Transparent else containerColor,
-            contentColor = if (isPrimary && !isCopied) extras.whiteText else contentColor,
-            border = if (isPrimary && !isCopied) {
-                BorderStroke(1.dp, extras.outlineDeep.copy(alpha = 0.55f))
-            } else {
-                BorderStroke(1.dp, extras.outlineDeep.copy(alpha = 0.16f))
-            },
+            shape = RoundedCornerShape(6.dp),
+            color = backgroundColor,
+            contentColor = contentColor,
+            border = BorderStroke(
+                width = 1.dp,
+                color = borderColor,
+            ),
         ) {
             Row(
                 modifier = Modifier
-                    .then(
-                        if (isPrimary && !isCopied) {
-                            Modifier.background(extras.brandGradient)
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                    .height(26.dp)
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.5.dp),
             ) {
                 Icon(
-                    imageVector = if (isCopied) {
-                        Icons.Rounded.Check
-                    } else if (isPrimary) {
-                        Icons.Rounded.ContentCopy
-                    } else {
-                        Icons.Outlined.ContentCopy
-                    },
+                    imageVector = if (isCopied) Icons.Rounded.Check else Icons.Outlined.ContentCopy,
                     contentDescription = null,
-                    modifier = Modifier.size(15.dp),
+                    modifier = Modifier.size(12.dp),
                 )
                 Text(
                     text = if (isCopied) copiedLabel else label,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
                     maxLines = 1,
                 )
             }
@@ -594,8 +715,8 @@ private fun CompactCopyButton(
 @Composable
 private fun StatusBadge(
     label: String,
-    containerColor: androidx.compose.ui.graphics.Color,
-    contentColor: androidx.compose.ui.graphics.Color,
+    containerColor: Color,
+    contentColor: Color,
 ) {
     Box(
         modifier = Modifier
