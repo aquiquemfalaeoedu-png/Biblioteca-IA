@@ -1,0 +1,40 @@
+{
+  "name": "Biblioteca IA",
+  "short_name": "Biblioteca IA",
+  "description": "Catálogo offline de comandos, combos e prompts para trabalhar com IA.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./biblioteca_ia_app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0B5ED7",
+  "background_color": "#1659C8",
+  "categories": ["productivity", "utilities", "education"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
