@@ -109,4 +109,22 @@
     <string name="import_message">Encontrados %1$d comandos personalizados/editados e %2$d favoritos neste arquivo. Como deseja importar?</string>
     <string name="import_merge">Mesclar</string>
     <string name="import_replace">Substituir tudo</string>
+
+    <!-- Assistente Gemini (Firebase AI Logic) -->
+    <string name="action_gemini_assistant">Assistente Gemini</string>
+    <string name="card_run_gemini">Executar com Gemini</string>
+    <string name="gemini_title_run">Executar com Gemini</string>
+    <string name="gemini_title_assistant">Assistente Gemini</string>
+    <string name="gemini_close">Fechar</string>
+    <string name="gemini_prompt_label">Prompt</string>
+    <string name="gemini_prompt_placeholder">Digite seu pedido ou cole um comando para testar…</string>
+    <string name="gemini_chip_improve">Melhorar prompt</string>
+    <string name="gemini_chip_explain">Explicar simples</string>
+    <string name="gemini_run_action">Gerar resposta</string>
+    <string name="gemini_stop">Parar</string>
+    <string name="gemini_loading">Consultando Gemini…</string>
+    <string name="gemini_response_label">RESPOSTA DO GEMINI</string>
+    <string name="gemini_response_streaming">GERANDO RESPOSTA…</string>
+    <string name="gemini_copy_response">Copiar resposta</string>
+    <string name="gemini_clear">Limpar</string>
 </resources>

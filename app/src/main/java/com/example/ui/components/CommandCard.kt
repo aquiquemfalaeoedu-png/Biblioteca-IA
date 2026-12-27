@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.ButtonDefaults
@@ -88,6 +89,7 @@ fun CommandCard(
     onRestoreOriginal: () -> Unit,
     onJumpToCommand: (String) -> Unit,
     onObjectiveClick: (String) -> Unit,
+    onRunWithGemini: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember(record.key) { mutableStateOf(false) }
@@ -390,18 +392,28 @@ fun CommandCard(
                             style = PromptMonoStyle,
                             color = extras.whiteText,
                         )
-                        if (record.isCombo || visualPreview != null) {
-                            Spacer(modifier = Modifier.height(4.dp))
-                            CompactOutlinedCopyButton(
-                                label = stringResource(R.string.card_copy_prompt),
-                                copiedLabel = stringResource(R.string.card_copied),
-                                isCopied = copiedTarget == CopiedTarget.PROMPT,
-                                isAccent = true,
-                                onClick = {
-                                    copiedTarget = CopiedTarget.PROMPT
-                                    onCopy("Prompt", effectivePrompt)
-                                },
-                                modifier = Modifier.testTag("combo_detail_copy_prompt_button"),
+                        Spacer(modifier = Modifier.height(6.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (record.isCombo || visualPreview != null) {
+                                CompactOutlinedCopyButton(
+                                    label = stringResource(R.string.card_copy_prompt),
+                                    copiedLabel = stringResource(R.string.card_copied),
+                                    isCopied = copiedTarget == CopiedTarget.PROMPT,
+                                    isAccent = true,
+                                    onClick = {
+                                        copiedTarget = CopiedTarget.PROMPT
+                                        onCopy("Prompt", effectivePrompt)
+                                    },
+                                    modifier = Modifier.testTag("combo_detail_copy_prompt_button"),
+                                )
+                            }
+                            CompactGeminiActionButton(
+                                label = stringResource(R.string.card_run_gemini),
+                                onClick = { onRunWithGemini(effectivePrompt) },
+                                modifier = Modifier.testTag("run_with_gemini_button"),
                             )
                         }
                     }
@@ -704,6 +716,53 @@ private fun CompactOutlinedCopyButton(
                     text = if (isCopied) copiedLabel else label,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.SemiBold,
+                    ),
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactGeminiActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val extras = LocalBibliotecaExtras.current
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(6.dp),
+            color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.primary,
+            contentColor = if (extras.isGlassBlue) Color(0xFF06347A) else MaterialTheme.colorScheme.onPrimary,
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.primary,
+            ),
+        ) {
+            Row(
+                modifier = Modifier
+                    .height(26.dp)
+                    .padding(horizontal = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
                     ),
                     maxLines = 1,
                 )

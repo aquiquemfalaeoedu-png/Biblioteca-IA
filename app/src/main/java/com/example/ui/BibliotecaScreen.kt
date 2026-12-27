@@ -112,11 +112,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.ai.GeminiAssistantViewModel
 import com.example.data.CommandRecord
 import com.example.ui.components.CategoryCardsGrid
 import com.example.ui.components.CommandCard
 import com.example.ui.components.CommandEditorDialog
 import com.example.ui.components.FilterSheet
+import com.example.ui.components.GeminiAssistantDialog
 import com.example.ui.components.SubcategoryCardsWrap
 import com.example.ui.theme.BrandBlueStrongDark
 import com.example.ui.theme.LocalBibliotecaExtras
@@ -127,13 +129,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private data class GeminiLaunchRequest(
+    val commandLabel: String? = null,
+    val initialPrompt: String = "",
+)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun BibliotecaScreen(
     viewModel: CatalogViewModel,
+    geminiViewModel: GeminiAssistantViewModel,
     isDarkTheme: Boolean,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val geminiUiState by geminiViewModel.uiState.collectAsStateWithLifecycle()
     val isEditorOpen by viewModel.isEditorOpen.collectAsStateWithLifecycle()
     val editorMode by viewModel.editorMode.collectAsStateWithLifecycle()
     val editingRecord by viewModel.editingRecord.collectAsStateWithLifecycle()
@@ -150,6 +159,7 @@ fun BibliotecaScreen(
     var showFilterSheet by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showCategoriesPanel by remember { mutableStateOf(false) }
+    var geminiRequest by remember { mutableStateOf<GeminiLaunchRequest?>(null) }
     var showChrome by remember { mutableStateOf(true) }
     var scrollAccumulator by remember { mutableFloatStateOf(0f) }
     val showScrollToTop by remember {
@@ -481,6 +491,29 @@ fun BibliotecaScreen(
                                                         onDismissRequest = { showOverflowMenu = false },
                                                         containerColor = extras.modalSurface,
                                                     ) {
+                                                        DropdownMenuItem(
+                                                            text = {
+                                                                Text(
+                                                                    text = stringResource(R.string.action_gemini_assistant),
+                                                                    fontWeight = FontWeight.Bold,
+                                                                )
+                                                            },
+                                                            leadingIcon = {
+                                                                Icon(
+                                                                    imageVector = Icons.Outlined.AutoAwesome,
+                                                                    contentDescription = null,
+                                                                    tint = MaterialTheme.colorScheme.primary,
+                                                                )
+                                                            },
+                                                            onClick = {
+                                                                showOverflowMenu = false
+                                                                geminiViewModel.reset()
+                                                                geminiRequest = GeminiLaunchRequest()
+                                                            },
+                                                            modifier = Modifier
+                                                                .heightIn(min = 48.dp)
+                                                                .testTag("menu_gemini_assistant"),
+                                                        )
                                                         DropdownMenuItem(
                                                             text = {
                                                                 Text(
@@ -1182,6 +1215,13 @@ fun BibliotecaScreen(
                                             showChrome = true
                                             scope.launch { listState.animateScrollToItem(0) }
                                         },
+                                        onRunWithGemini = { resolvedPrompt ->
+                                            geminiViewModel.reset()
+                                            geminiRequest = GeminiLaunchRequest(
+                                                commandLabel = record.cmd,
+                                                initialPrompt = resolvedPrompt,
+                                            )
+                                        },
                                     )
                                 }
                             }
@@ -1249,6 +1289,32 @@ fun BibliotecaScreen(
                             initialMode = editorMode,
                             onSave = { viewModel.saveCommand(it) },
                             onDismiss = { viewModel.closeEditor() },
+                        )
+                    }
+
+                    // Gemini AI assistant / prompt runner dialog
+                    geminiRequest?.let { req ->
+                        GeminiAssistantDialog(
+                            commandLabel = req.commandLabel,
+                            initialPrompt = req.initialPrompt,
+                            uiState = geminiUiState,
+                            onRunPrompt = { geminiViewModel.generateStream(it) },
+                            onStop = { geminiViewModel.cancelGeneration() },
+                            onCopyResponse = { responseText ->
+                                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                clipboard?.setPrimaryClip(
+                                    ClipData.newPlainText("Resposta Gemini", responseText),
+                                )
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("Resposta copiada!")
+                                }
+                            },
+                            onClearResponse = { geminiViewModel.reset() },
+                            onDismiss = {
+                                geminiViewModel.cancelGeneration()
+                                geminiViewModel.reset()
+                                geminiRequest = null
+                            },
                         )
                     }
                 }
