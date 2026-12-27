@@ -1,0 +1,6 @@
+{
+  "name": "Biblioteca IA",
+  "description": "Catálogo completo de comandos e prompts de IA com busca inteligente, filtros por objetivo, gerenciamento local e backup em JSON.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

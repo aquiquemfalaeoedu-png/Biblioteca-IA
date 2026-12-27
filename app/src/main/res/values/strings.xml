@@ -1,0 +1,108 @@
+<resources>
+    <string name="app_name">Biblioteca IA</string>
+    <string name="app_subtitle">%1$d comandos e combos</string>
+    <string name="search_placeholder">Buscar comando</string>
+    <string name="search_clear">Limpar busca</string>
+
+    <!-- Ações do topo -->
+    <string name="action_more_options">Mais opções</string>
+    <string name="action_export_backup">Exportar Backup (.json)</string>
+    <string name="action_export_short">Exportar</string>
+    <string name="action_import_backup">Importar Backup</string>
+    <string name="action_import_short">Importar</string>
+    <string name="action_filters">Filtros</string>
+    <string name="action_theme_toggle">Alternar tema</string>
+    <string name="action_new_command">Novo comando</string>
+    <string name="action_clear_filters">Limpar filtros</string>
+
+    <!-- Filtros rápidos -->
+    <string name="tab_all">Todos</string>
+    <string name="tab_favorites">Favoritos</string>
+    <string name="tab_recents">Recentes</string>
+    <string name="tab_combos">Combos</string>
+    <string name="tab_custom">Meus</string>
+
+    <!-- Folha de filtros -->
+    <string name="filter_sheet_title">Organizar e Filtrar</string>
+    <string name="filter_category_label">Categoria</string>
+    <string name="filter_category_all">Todas as categorias</string>
+    <string name="filter_subcategory_label">Subcategoria</string>
+    <string name="filter_subcategory_all">Todas as subcategorias</string>
+    <string name="filter_objective_label">Objetivo / Finalidade</string>
+    <string name="filter_objective_all">Todos os objetivos</string>
+    <string name="filter_apply">Ver %1$d resultados</string>
+    <string name="filter_reset">Limpar tudo</string>
+
+    <!-- Card de comando -->
+    <string name="card_copy_command">Copiar Comando</string>
+    <string name="card_copy_prompt">Copiar Prompt</string>
+    <string name="card_copy_both">Copiar Ambos</string>
+    <string name="card_copied">Copiado!</string>
+    <string name="card_favorite_add">Favoritar</string>
+    <string name="card_favorite_remove">Remover favorito</string>
+    <string name="card_example_label">Exemplo</string>
+    <string name="card_prompt_label">Prompt completo</string>
+    <string name="card_topic_label">Personalizar tema (opcional)</string>
+    <string name="card_topic_placeholder">Ex.: minha moto CG 160 ou loja de bairro</string>
+    <string name="card_steps_label">Como usar</string>
+    <string name="card_diff_label">Diferença e dicas</string>
+    <string name="card_similar_label">Relacionados</string>
+    <string name="card_show_more">Ver detalhes</string>
+    <string name="card_show_less">Ocultar detalhes</string>
+    <string name="card_edit">Editar</string>
+    <string name="card_delete">Excluir</string>
+    <string name="card_restore">Restaurar original</string>
+    <string name="action_undo">Desfazer</string>
+    <string name="msg_command_deleted_undo">Comando %1$s excluído.</string>
+    <string name="msg_command_undone">Exclusão desfeita.</string>
+    <string name="badge_combo">Combo</string>
+    <string name="badge_custom">Personalizado</string>
+    <string name="badge_modified">Editado</string>
+
+    <!-- Status / vazio -->
+    <string name="results_count_one">1 resultado</string>
+    <string name="results_count_many">%1$d resultados</string>
+    <string name="empty_title">Nenhum comando encontrado</string>
+    <string name="empty_subtitle">Tente ajustar a busca, remover algum filtro ou criar um novo comando personalizado.</string>
+    <string name="loading_catalog">Carregando catálogo…</string>
+    <string name="error_catalog">Não foi possível carregar comandos.json.</string>
+    <string name="retry">Tentar novamente</string>
+
+    <!-- Editor de comando -->
+    <string name="editor_title_new">Novo comando</string>
+    <string name="editor_title_edit">Editar comando</string>
+    <string name="editor_field_cmd">Comando (iniciado com /)</string>
+    <string name="editor_field_cmd_hint">/meucomando</string>
+    <string name="editor_field_cat">Categoria</string>
+    <string name="editor_field_sub">Subcategoria</string>
+    <string name="editor_field_sub_hint">Ex.: Organização, Texto, Código</string>
+    <string name="editor_field_objectives">Objetivo / Finalidade (separe por vírgula)</string>
+    <string name="editor_field_objectives_hint">Ex.: Resumir, Criar, Analisar</string>
+    <string name="editor_field_desc">Descrição breve</string>
+    <string name="editor_field_example">Exemplo de uso</string>
+    <string name="editor_field_prompt">Prompt completo</string>
+    <string name="editor_save">Salvar comando</string>
+    <string name="editor_cancel">Cancelar</string>
+    <string name="editor_error_cmd_required">Informe o comando.</string>
+    <string name="editor_error_desc_required">Informe uma breve descrição.</string>
+    <string name="editor_error_prompt_required">Informe o prompt completo.</string>
+
+    <!-- Diálogos de exclusão e backup -->
+    <string name="delete_title">Excluir comando?</string>
+    <string name="delete_message_custom">O comando %1$s será removido da sua biblioteca local.</string>
+    <string name="delete_message_base">O comando %1$s será ocultado da sua lista. Você pode restaurar backups a qualquer momento.</string>
+    <string name="delete_confirm">Excluir</string>
+    <string name="cancel">Cancelar</string>
+
+    <string name="import_title">Importar Backup (.json)</string>
+    <string name="import_message">Encontrados %1$d comandos personalizados/editados e %2$d favoritos neste arquivo. Como deseja importar?</string>
+    <string name="import_merge">Mesclar</string>
+    <string name="import_replace">Substituir tudo</string>
+
+    <string name="msg_backup_exported">Backup salvo com sucesso (%1$d comandos).</string>
+    <string name="msg_backup_imported">Backup importado com sucesso!</string>
+    <string name="msg_backup_error">Erro ao processar o arquivo de backup.</string>
+    <string name="msg_command_saved">Comando salvo na biblioteca.</string>
+    <string name="msg_command_deleted">Comando excluído.</string>
+    <string name="msg_command_restored">Comando restaurado ao original.</string>
+</resources>

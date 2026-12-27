@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle inner rounded tile backdrop -->
+    <path
+        android:fillColor="#26FFFFFF"
+        android:pathData="M34,26L74,26A8,8 0 0 1 82,34L82,74A8,8 0 0 1 74,82L34,82A8,8 0 0 1 26,74L26,34A8,8 0 0 1 34,26Z" />
+    <!-- Bold forward slash (/) symbol -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M56.5,33L65.5,33L49.5,75L40.5,75Z" />
+    <!-- Bright cyan spark dot top-left -->
+    <path
+        android:fillColor="#FF5CE1FF"
+        android:pathData="M39,34C40.1,37.2 41.8,38.9 45,40C41.8,41.1 40.1,42.8 39,46C37.9,42.8 36.2,41.1 33,40C36.2,38.9 37.9,37.2 39,34Z" />
+    <!-- Accent command bar lines bottom-right -->
+    <path
+        android:fillColor="#FF9EEBFF"
+        android:pathData="M59,66.5L74,66.5A2.5,2.5 0 0 1 74,71.5L59,71.5A2.5,2.5 0 0 1 59,66.5Z" />
+    <path
+        android:fillColor="#CCFFFFFF"
+        android:pathData="M62.5,57.5L74,57.5A2.5,2.5 0 0 1 74,62.5L62.5,62.5A2.5,2.5 0 0 1 62.5,57.5Z" />
+</vector>
