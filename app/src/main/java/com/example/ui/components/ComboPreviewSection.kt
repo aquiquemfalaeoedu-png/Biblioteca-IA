@@ -68,18 +68,18 @@ fun ComboPreviewSection(
             Text(
                 text = stringResource(R.string.card_expected_result_label),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = if (extras.isGlassBlue) Color(0xFFD6E9FF) else MaterialTheme.colorScheme.primary,
+                color = extras.textMuted,
                 modifier = Modifier.weight(1f),
             )
             Surface(
                 shape = RoundedCornerShape(6.dp),
-                color = if (extras.isGlassBlue) Color(0x6B09327A) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
-                border = if (extras.isGlassBlue) BorderStroke(0.8.dp, Color(0x4DFFFFFF)) else null,
+                color = extras.secondaryBtnBg,
+                border = BorderStroke(0.8.dp, extras.secondaryBtnBorder),
             ) {
                 Text(
                     text = preview.kindLabel,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.primary,
+                    color = extras.secondaryBtnText,
                     maxLines = 1,
                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                 )
@@ -154,13 +154,13 @@ fun ComboPreviewSection(
         Text(
             text = preview.title,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = extras.whiteText,
+            color = extras.textPrimary,
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = preview.caption,
             style = MaterialTheme.typography.bodySmall,
-            color = extras.whiteText.copy(alpha = 0.9f),
+            color = extras.textSecondary,
         )
     }
 }

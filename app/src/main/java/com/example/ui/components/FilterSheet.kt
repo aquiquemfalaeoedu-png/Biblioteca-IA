@@ -111,10 +111,10 @@ fun FilterSheet(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     val filterChipColors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = BrandBlueStrong,
-                        selectedLabelColor = extras.whiteText,
-                        containerColor = if (extras.isGlassBlue) Color(0x36072866) else MaterialTheme.colorScheme.surfaceVariant,
-                        labelColor = extras.whiteText,
+                        selectedContainerColor = extras.primaryBtnBg,
+                        selectedLabelColor = extras.primaryBtnText,
+                        containerColor = extras.secondaryBtnBg,
+                        labelColor = extras.secondaryBtnText,
                     )
                     FilterChip(
                         selected = filters.objective == null,
@@ -191,7 +191,8 @@ fun FilterSheet(
             // Gradient Apply CTA
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, extras.outlineDeep),
+                color = extras.primaryBtnBg,
+                border = BorderStroke(1.dp, extras.primaryBtnBg),
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 50.dp)
@@ -202,14 +203,13 @@ fun FilterSheet(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(extras.brandGradient)
                         .padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = stringResource(R.string.filter_apply, resultCount),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = extras.whiteText,
+                        color = extras.primaryBtnText,
                     )
                 }
             }

@@ -100,14 +100,14 @@ private fun CategoryCardTile(
         color = Color.Transparent,
         border = BorderStroke(
             width = if (isSelected) 1.5.dp else 1.dp,
-            color = if (isSelected) outlineDeep else outlineDeep.copy(alpha = 0.22f),
+            color = if (isSelected) extras.primaryBtnBg else extras.cardBorder,
         ),
-        shadowElevation = if (isSelected) 3.dp else 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(if (isSelected) extras.brandGradient else extras.softBlueGradient)
+                .background(if (isSelected) extras.primaryBtnBg else extras.cardBg)
                 .padding(horizontal = 10.dp, vertical = 10.dp),
         ) {
             Row(
@@ -121,9 +121,9 @@ private fun CategoryCardTile(
                         .clip(RoundedCornerShape(10.dp))
                         .background(
                             if (isSelected) {
-                                whiteText.copy(alpha = 0.22f)
+                                extras.primaryBtnText.copy(alpha = 0.16f)
                             } else {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                extras.subBlockBg
                             },
                         ),
                     contentAlignment = Alignment.Center,
@@ -140,7 +140,7 @@ private fun CategoryCardTile(
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.Bold,
                         ),
-                        color = if (isSelected) whiteText else MaterialTheme.colorScheme.onSurface,
+                        color = if (isSelected) extras.primaryBtnText else extras.textPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -149,9 +149,9 @@ private fun CategoryCardTile(
                         text = "$count comandos",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isSelected) {
-                            whiteText.copy(alpha = 0.9f)
+                            extras.primaryBtnText.copy(alpha = 0.88f)
                         } else {
-                            MaterialTheme.colorScheme.primary
+                            extras.textMuted
                         },
                         maxLines = 1,
                     )
@@ -223,12 +223,12 @@ private fun SubcategoryPillCard(
             color = Color.Transparent,
             border = BorderStroke(
                 width = 1.dp,
-                color = if (isSelected) outlineDeep else outlineDeep.copy(alpha = 0.25f),
+                color = if (isSelected) extras.primaryBtnBg else extras.secondaryBtnBorder,
             ),
         ) {
             Row(
                 modifier = Modifier
-                    .background(if (isSelected) extras.brandGradient else extras.softBlueGradient)
+                    .background(if (isSelected) extras.primaryBtnBg else extras.secondaryBtnBg)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -238,16 +238,16 @@ private fun SubcategoryPillCard(
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                     ),
-                    color = if (isSelected) whiteText else MaterialTheme.colorScheme.onSurface,
+                    color = if (isSelected) extras.primaryBtnText else extras.secondaryBtnText,
                 )
                 if (count != null) {
                     Text(
                         text = count.toString(),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = if (isSelected) {
-                            whiteText.copy(alpha = 0.9f)
+                            extras.primaryBtnText.copy(alpha = 0.88f)
                         } else {
-                            MaterialTheme.colorScheme.primary
+                            extras.textMuted
                         },
                     )
                 }

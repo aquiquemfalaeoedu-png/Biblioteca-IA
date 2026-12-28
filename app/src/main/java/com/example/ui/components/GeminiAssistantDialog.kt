@@ -89,23 +89,19 @@ fun GeminiAssistantDialog(
     }
 
     val isBusy = uiState is GeminiUiState.Loading || uiState is GeminiUiState.Streaming
-    val textFieldColors = if (extras.isGlassBlue) {
-        OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color(0x47072866),
-            unfocusedContainerColor = Color(0x36072866),
-            focusedBorderColor = Color.White,
-            unfocusedBorderColor = Color(0x73FFFFFF),
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedLabelColor = Color.White,
-            unfocusedLabelColor = Color(0xE0F0F6FF),
-            focusedPlaceholderColor = Color(0xBFD6E9FF),
-            unfocusedPlaceholderColor = Color(0xBFD6E9FF),
-            cursorColor = Color.White,
-        )
-    } else {
-        OutlinedTextFieldDefaults.colors()
-    }
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = extras.inputBg,
+        unfocusedContainerColor = extras.inputBg,
+        focusedBorderColor = extras.cardAccentBorder,
+        unfocusedBorderColor = extras.cardBorder,
+        focusedTextColor = extras.textPrimary,
+        unfocusedTextColor = extras.textPrimary,
+        focusedLabelColor = extras.cardAccentBorder,
+        unfocusedLabelColor = extras.textMuted,
+        focusedPlaceholderColor = extras.textMuted,
+        unfocusedPlaceholderColor = extras.textMuted,
+        cursorColor = extras.cardAccentBorder,
+    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -119,10 +115,7 @@ fun GeminiAssistantDialog(
                 .testTag("gemini_assistant_dialog"),
             shape = RoundedCornerShape(20.dp),
             color = extras.modalSurface,
-            border = BorderStroke(
-                width = 1.dp,
-                color = if (extras.isGlassBlue) Color(0x66FFFFFF) else MaterialTheme.colorScheme.outlineVariant,
-            ),
+            border = BorderStroke(1.dp, extras.cardBorder),
         ) {
             Column(
                 modifier = Modifier
@@ -145,16 +138,13 @@ fun GeminiAssistantDialog(
                             modifier = Modifier
                                 .size(34.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    if (extras.isGlassBlue) Color(0x5209327A)
-                                    else MaterialTheme.colorScheme.primaryContainer,
-                                ),
+                                .background(extras.secondaryBtnBg),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,
                                 contentDescription = null,
-                                tint = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.primary,
+                                tint = extras.cardAccentBorder,
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -165,7 +155,7 @@ fun GeminiAssistantDialog(
                                 stringResource(R.string.gemini_title_assistant)
                             },
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onSurface,
+                            color = extras.textPrimary,
                         )
                     }
 
@@ -176,7 +166,7 @@ fun GeminiAssistantDialog(
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.gemini_close),
-                            tint = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = extras.textSecondary,
                         )
                     }
                 }
@@ -186,18 +176,15 @@ fun GeminiAssistantDialog(
                     Spacer(modifier = Modifier.height(6.dp))
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (extras.isGlassBlue) Color(0x5E09327A) else MaterialTheme.colorScheme.secondaryContainer,
-                        border = BorderStroke(
-                            1.dp,
-                            if (extras.isGlassBlue) Color(0x66FFFFFF) else MaterialTheme.colorScheme.outlineVariant,
-                        ),
+                        color = extras.pillBg,
+                        border = BorderStroke(1.dp, extras.pillBorder),
                     ) {
                         Text(
                             text = commandLabel,
                             style = CommandCodeStyle.copy(
                                 fontSize = MaterialTheme.typography.labelMedium.fontSize,
                             ),
-                            color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = extras.pillText,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         )
                     }
@@ -227,21 +214,13 @@ fun GeminiAssistantDialog(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    val chipColors = if (extras.isGlassBlue) {
-                        FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0x36072866),
-                            labelColor = Color.White,
-                            selectedContainerColor = Color.White,
-                            selectedLabelColor = Color(0xFF06347A),
-                        )
-                    } else {
-                        FilterChipDefaults.filterChipColors()
-                    }
-                    val chipBorder = if (extras.isGlassBlue) {
-                        BorderStroke(1.dp, Color(0x66FFFFFF))
-                    } else {
-                        null
-                    }
+                    val chipColors = FilterChipDefaults.filterChipColors(
+                        containerColor = extras.secondaryBtnBg,
+                        labelColor = extras.secondaryBtnText,
+                        selectedContainerColor = extras.primaryBtnBg,
+                        selectedLabelColor = extras.primaryBtnText,
+                    )
+                    val chipBorder = BorderStroke(1.dp, extras.secondaryBtnBorder)
 
                     FilterChip(
                         selected = false,
@@ -288,12 +267,9 @@ fun GeminiAssistantDialog(
                         OutlinedButton(
                             onClick = onStop,
                             colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.error,
                             ),
-                            border = BorderStroke(
-                                1.dp,
-                                if (extras.isGlassBlue) Color(0x99FFFFFF) else MaterialTheme.colorScheme.error,
-                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -311,16 +287,12 @@ fun GeminiAssistantDialog(
                         Button(
                             onClick = { onRunPrompt(promptText) },
                             enabled = promptText.isNotBlank(),
-                            colors = if (extras.isGlassBlue) {
-                                ButtonDefaults.buttonColors(
-                                    containerColor = Color.White,
-                                    contentColor = Color(0xFF06347A),
-                                    disabledContainerColor = Color(0x4DFFFFFF),
-                                    disabledContentColor = Color(0xB3FFFFFF),
-                                )
-                            } else {
-                                ButtonDefaults.buttonColors()
-                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = extras.primaryBtnBg,
+                                contentColor = extras.primaryBtnText,
+                                disabledContainerColor = extras.secondaryBtnBg,
+                                disabledContentColor = extras.textMuted,
+                            ),
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -346,8 +318,8 @@ fun GeminiAssistantDialog(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
-                            color = extras.promptBoxColor,
-                            border = BorderStroke(1.dp, Color(0x3DFFFFFF)),
+                            color = extras.subBlockBg,
+                            border = BorderStroke(1.dp, extras.cardBorder),
                         ) {
                             Row(
                                 modifier = Modifier
@@ -359,12 +331,12 @@ fun GeminiAssistantDialog(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
                                     strokeWidth = 2.2.dp,
-                                    color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.primary,
+                                    color = extras.cardAccentBorder,
                                 )
                                 Text(
                                     text = stringResource(R.string.gemini_loading),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    color = extras.textPrimary,
                                 )
                             }
                         }
@@ -384,11 +356,8 @@ fun GeminiAssistantDialog(
                                 .fillMaxWidth()
                                 .testTag("gemini_response_box"),
                             shape = RoundedCornerShape(12.dp),
-                            color = extras.promptBoxColor,
-                            border = BorderStroke(
-                                1.dp,
-                                if (extras.isGlassBlue) Color(0x47FFFFFF) else MaterialTheme.colorScheme.outlineVariant,
-                            ),
+                            color = extras.subBlockBg,
+                            border = BorderStroke(1.dp, extras.cardBorder),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(
@@ -403,13 +372,13 @@ fun GeminiAssistantDialog(
                                             stringResource(R.string.gemini_response_label)
                                         },
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = if (extras.isGlassBlue) Color(0xFFD6E9FF) else MaterialTheme.colorScheme.primary,
+                                        color = extras.cardAccentBorder,
                                     )
                                     if (isStreamingNow) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(14.dp),
                                             strokeWidth = 1.8.dp,
-                                            color = Color.White,
+                                            color = extras.cardAccentBorder,
                                         )
                                     }
                                 }
@@ -419,7 +388,7 @@ fun GeminiAssistantDialog(
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
                                     ),
-                                    color = if (extras.isGlassBlue) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    color = extras.textPrimary,
                                 )
                                 if (!isStreamingNow) {
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -434,11 +403,11 @@ fun GeminiAssistantDialog(
                                             },
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                             colors = ButtonDefaults.outlinedButtonColors(
-                                                contentColor = if (copiedResponse) extras.successColor else Color.White,
+                                                contentColor = if (copiedResponse) extras.successColor else extras.secondaryBtnText,
                                             ),
                                             border = BorderStroke(
                                                 1.dp,
-                                                if (copiedResponse) extras.successColor else Color(0x80FFFFFF),
+                                                if (copiedResponse) extras.successColor else extras.secondaryBtnBorder,
                                             ),
                                             modifier = Modifier
                                                 .heightIn(min = 48.dp)
@@ -462,7 +431,7 @@ fun GeminiAssistantDialog(
                                         TextButton(
                                             onClick = onClearResponse,
                                             colors = ButtonDefaults.textButtonColors(
-                                                contentColor = if (extras.isGlassBlue) Color(0xFFD6E9FF) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                contentColor = extras.textMuted,
                                             ),
                                             modifier = Modifier.heightIn(min = 48.dp),
                                         ) {
@@ -480,8 +449,8 @@ fun GeminiAssistantDialog(
                                 .fillMaxWidth()
                                 .testTag("gemini_error_box"),
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0x52B91C1C),
-                            border = BorderStroke(1.dp, Color(0x99FCA5A5)),
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Row(
@@ -491,19 +460,19 @@ fun GeminiAssistantDialog(
                                     Icon(
                                         imageVector = Icons.Rounded.ErrorOutline,
                                         contentDescription = null,
-                                        tint = Color(0xFFFCA5A5),
+                                        tint = MaterialTheme.colorScheme.error,
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Text(
                                         text = uiState.message,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 TextButton(
                                     onClick = { onRunPrompt(promptText) },
-                                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                     modifier = Modifier.heightIn(min = 48.dp),
                                 ) {
                                     Icon(

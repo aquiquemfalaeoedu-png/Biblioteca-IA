@@ -116,37 +116,29 @@ fun CommandEditorDialog(
         objetivosText.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
     }
 
-    val fieldColors = if (extras.isGlassBlue) {
-        OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = Color(0x47072866),
-            unfocusedContainerColor = Color(0x36072866),
-            focusedBorderColor = Color.White,
-            unfocusedBorderColor = Color(0x73FFFFFF),
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            focusedLabelColor = Color.White,
-            unfocusedLabelColor = Color(0xE0F0F6FF),
-            focusedPlaceholderColor = Color(0xBFD6E9FF),
-            unfocusedPlaceholderColor = Color(0xBFD6E9FF),
-            cursorColor = Color.White,
-            errorBorderColor = Color(0xFFFFB4B4),
-            errorLabelColor = Color(0xFFFFD0D0),
-            errorSupportingTextColor = Color(0xFFFFD0D0),
-        )
-    } else {
-        OutlinedTextFieldDefaults.colors()
-    }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = extras.inputBg,
+        unfocusedContainerColor = extras.inputBg,
+        focusedBorderColor = extras.cardAccentBorder,
+        unfocusedBorderColor = extras.cardBorder,
+        focusedTextColor = extras.textPrimary,
+        unfocusedTextColor = extras.textPrimary,
+        focusedLabelColor = extras.cardAccentBorder,
+        unfocusedLabelColor = extras.textMuted,
+        focusedPlaceholderColor = extras.textMuted,
+        unfocusedPlaceholderColor = extras.textMuted,
+        cursorColor = extras.cardAccentBorder,
+        errorBorderColor = MaterialTheme.colorScheme.error,
+        errorLabelColor = MaterialTheme.colorScheme.error,
+        errorSupportingTextColor = MaterialTheme.colorScheme.error,
+    )
 
-    val chipColors = if (extras.isGlassBlue) {
-        FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Color(0xFF09327A),
-            selectedLabelColor = Color.White,
-            containerColor = Color(0x36072866),
-            labelColor = Color(0xFFEAF2FF),
-        )
-    } else {
-        FilterChipDefaults.filterChipColors()
-    }
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = extras.primaryBtnBg,
+        selectedLabelColor = extras.primaryBtnText,
+        containerColor = extras.secondaryBtnBg,
+        labelColor = extras.secondaryBtnText,
+    )
 
     val cmdLabel = when (selectedMode) {
         EditorMode.COMBO -> stringResource(R.string.editor_field_combo_cmd)
@@ -186,7 +178,7 @@ fun CommandEditorDialog(
                 Text(
                     text = dialogTitle,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                    color = extras.whiteText,
+                    color = extras.textPrimary,
                 )
 
                 // Type selector when creating a new card (Comando / Combo / Prompt)
@@ -260,7 +252,7 @@ fun CommandEditorDialog(
                         isError = cmdError != null,
                         supportingText = cmdError?.let { { Text(it) } },
                         singleLine = true,
-                        textStyle = CommandCodeStyle.copy(color = extras.whiteText),
+                        textStyle = CommandCodeStyle.copy(color = extras.textPrimary),
                         colors = fieldColors,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -308,7 +300,7 @@ fun CommandEditorDialog(
                         label = { Text(stringResource(R.string.editor_field_prompt)) },
                         isError = promptError != null,
                         supportingText = promptError?.let { { Text(it) } },
-                        textStyle = PromptMonoStyle.copy(color = extras.whiteText),
+                        textStyle = PromptMonoStyle.copy(color = extras.textPrimary),
                         minLines = 4,
                         maxLines = 8,
                         colors = fieldColors,
@@ -342,7 +334,7 @@ fun CommandEditorDialog(
                         ) {
                             categories.forEach { cat ->
                                 DropdownMenuItem(
-                                    text = { Text("${cat.e} ${cat.n}", color = extras.whiteText) },
+                                    text = { Text("${cat.e} ${cat.n}", color = extras.textPrimary) },
                                     onClick = {
                                         selectedCatKey = cat.k
                                         catMenuExpanded = false
@@ -414,7 +406,7 @@ fun CommandEditorDialog(
                 ) {
                     TextButton(
                         onClick = onDismiss,
-                        colors = ButtonDefaults.textButtonColors(contentColor = extras.whiteText),
+                        colors = ButtonDefaults.textButtonColors(contentColor = extras.textSecondary),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(stringResource(R.string.editor_cancel))
@@ -462,14 +454,10 @@ fun CommandEditorDialog(
                                 )
                             }
                         },
-                        colors = if (extras.isGlassBlue) {
-                            ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF09327A),
-                                contentColor = Color.White,
-                            )
-                        } else {
-                            ButtonDefaults.buttonColors()
-                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = extras.primaryBtnBg,
+                            contentColor = extras.primaryBtnText,
+                        ),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("editor_save_button"),

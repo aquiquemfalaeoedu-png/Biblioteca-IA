@@ -1,5 +1,6 @@
 package com.example.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -7,70 +8,74 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 
-// Luminous frosted blue glass scheme (default — replaces white background)
-private val BlueGlassColorScheme = lightColorScheme(
-    primary = BluePrimaryLight,
-    onPrimary = OnBluePrimaryLight,
-    primaryContainer = BlueContainerLight,
-    onPrimaryContainer = OnBlueContainerLight,
-    secondary = CyanSecondaryLight,
-    onSecondary = OnCyanSecondaryLight,
-    secondaryContainer = CyanContainerLight,
-    onSecondaryContainer = OnCyanContainerLight,
-    tertiary = TealTertiaryLight,
-    onTertiary = OnTealTertiaryLight,
-    tertiaryContainer = TealContainerLight,
-    onTertiaryContainer = OnTealContainerLight,
-    background = BackgroundLight,
-    onBackground = OnSurfaceLight,
-    surface = SurfaceDialogLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    surfaceContainerLowest = GlassBlueDeep,
-    surfaceContainerLow = GlassBlueTop,
-    surfaceContainer = SurfaceCardLight,
-    surfaceContainerHigh = SurfaceDialogLight,
-    surfaceContainerHighest = GlassBlueBright,
-    outline = OutlineLight,
-    outlineVariant = OutlineVariantLight,
+// Modo Claro — Azul-Névoa Fosco (ZERO branco puro)
+private val MistLightColorScheme = lightColorScheme(
+    primary = MistPrimaryBtnBgLight,
+    onPrimary = MistPrimaryBtnTextLight,
+    primaryContainer = MistSecondaryBtnBgLight,
+    onPrimaryContainer = MistSecondaryBtnTextLight,
+    secondary = MistPillBgLight,
+    onSecondary = MistPillTextLight,
+    secondaryContainer = MistSubBlockLight,
+    onSecondaryContainer = MistTextPrimaryLight,
+    tertiary = MistAccentLight,
+    onTertiary = MistPrimaryBtnTextLight,
+    tertiaryContainer = MistImageBadgeBgLight,
+    onTertiaryContainer = MistImageBadgeTextLight,
+    background = MistBgLight,
+    onBackground = MistTextPrimaryLight,
+    surface = MistCardLight,
+    onSurface = MistTextPrimaryLight,
+    surfaceVariant = MistSubBlockLight,
+    onSurfaceVariant = MistTextSecondaryLight,
+    surfaceContainerLowest = MistInputLight,
+    surfaceContainerLow = MistHeaderLight,
+    surfaceContainer = MistCardLight,
+    surfaceContainerHigh = MistHeaderLight,
+    surfaceContainerHighest = MistSecondaryBtnBgLight,
+    outline = MistBorderLight,
+    outlineVariant = MistBorderLight,
     error = ErrorLight,
     onError = OnErrorLight,
     errorContainer = ErrorContainerLight,
     onErrorContainer = OnErrorContainerLight,
 )
 
-private val DarkColorScheme = darkColorScheme(
-    primary = BluePrimaryDark,
-    onPrimary = OnBluePrimaryDark,
-    primaryContainer = BlueContainerDark,
-    onPrimaryContainer = OnBlueContainerDark,
-    secondary = CyanSecondaryDark,
-    onSecondary = OnCyanSecondaryDark,
-    secondaryContainer = CyanContainerDark,
-    onSecondaryContainer = OnCyanContainerDark,
-    tertiary = TealTertiaryDark,
-    onTertiary = OnTealTertiaryDark,
-    tertiaryContainer = TealContainerDark,
-    onTertiaryContainer = OnTealContainerDark,
-    background = BackgroundDark,
-    onBackground = OnSurfaceDark,
-    surface = SurfaceDialogDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    surfaceContainerLowest = BrandBlackBg,
-    surfaceContainerLow = Color(0xFF0A0E16),
-    surfaceContainer = SurfaceCardDark,
-    surfaceContainerHigh = SurfaceVariantDark,
-    surfaceContainerHighest = Color(0xFF1E2B44),
-    outline = OutlineDark,
-    outlineVariant = OutlineVariantDark,
+// Modo Escuro — Azul Cobalto/Marinho Rico
+private val CobaltDarkColorScheme = darkColorScheme(
+    primary = CobaltPrimaryBtnBgDark,
+    onPrimary = CobaltPrimaryBtnTextDark,
+    primaryContainer = CobaltSecondaryBtnBgDark,
+    onPrimaryContainer = CobaltSecondaryBtnTextDark,
+    secondary = CobaltAccentDark,
+    onSecondary = CobaltPrimaryBtnTextDark,
+    secondaryContainer = CobaltSubBlockDark,
+    onSecondaryContainer = CobaltTextPrimaryDark,
+    tertiary = CobaltVarHighlightDark,
+    onTertiary = CobaltPrimaryBtnTextDark,
+    tertiaryContainer = CobaltImageBadgeBgDark,
+    onTertiaryContainer = CobaltImageBadgeTextDark,
+    background = CobaltBgDark,
+    onBackground = CobaltTextPrimaryDark,
+    surface = CobaltCardDark,
+    onSurface = CobaltTextPrimaryDark,
+    surfaceVariant = CobaltSubBlockDark,
+    onSurfaceVariant = CobaltTextSecondaryDark,
+    surfaceContainerLowest = CobaltInputDark,
+    surfaceContainerLow = CobaltHeaderDark,
+    surfaceContainer = CobaltCardDark,
+    surfaceContainerHigh = CobaltHeaderDark,
+    surfaceContainerHighest = CobaltSecondaryBtnBgDark,
+    outline = CobaltBorderDark,
+    outlineVariant = CobaltBorderDark,
     error = ErrorDark,
     onError = OnErrorDark,
     errorContainer = ErrorContainerDark,
@@ -79,12 +84,34 @@ private val DarkColorScheme = darkColorScheme(
 
 data class BibliotecaExtras(
     val isGlassBlue: Boolean,
+    val isDark: Boolean,
+    val appBg: Color,
+    val headerBg: Color,
+    val cardBg: Color,
+    val subBlockBg: Color,
+    val inputBg: Color,
+    val cardBorder: Color,
+    val cardAccentBorder: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val textMuted: Color,
+    val primaryBtnBg: Color,
+    val primaryBtnText: Color,
+    val secondaryBtnBg: Color,
+    val secondaryBtnText: Color,
+    val secondaryBtnBorder: Color,
+    val pillBg: Color,
+    val pillText: Color,
+    val pillBorder: Color,
+    val imageBadgeBg: Color,
+    val imageBadgeText: Color,
+    val varHighlight: Color,
     val starColor: Color,
+    val starInactiveColor: Color,
     val successColor: Color,
     val promptBoxColor: Color,
     val modalSurface: Color,
     val outlineDeep: Color,
-    val cardBorder: Color,
     val whiteText: Color,
     val descriptionText: Color,
     val brandGradient: Brush,
@@ -95,65 +122,90 @@ data class BibliotecaExtras(
     val commandCardGradient: Brush,
 )
 
-private val DefaultBrandGradient = Brush.linearGradient(
-    colors = listOf(BrandBlueStrong, BrandBlueStrongDark),
+private fun lightExtras(): BibliotecaExtras = BibliotecaExtras(
+    isGlassBlue = false,
+    isDark = false,
+    appBg = MistBgLight,
+    headerBg = MistHeaderLight,
+    cardBg = MistCardLight,
+    subBlockBg = MistSubBlockLight,
+    inputBg = MistInputLight,
+    cardBorder = MistBorderLight,
+    cardAccentBorder = MistAccentLight,
+    textPrimary = MistTextPrimaryLight,
+    textSecondary = MistTextSecondaryLight,
+    textMuted = MistTextMutedLight,
+    primaryBtnBg = MistPrimaryBtnBgLight,
+    primaryBtnText = MistPrimaryBtnTextLight,
+    secondaryBtnBg = MistSecondaryBtnBgLight,
+    secondaryBtnText = MistSecondaryBtnTextLight,
+    secondaryBtnBorder = MistSecondaryBtnBorderLight,
+    pillBg = MistPillBgLight,
+    pillText = MistPillTextLight,
+    pillBorder = MistPillBorderLight,
+    imageBadgeBg = MistImageBadgeBgLight,
+    imageBadgeText = MistImageBadgeTextLight,
+    varHighlight = MistVarHighlightLight,
+    starColor = MistStarActiveLight,
+    starInactiveColor = MistStarInactiveLight,
+    successColor = SuccessGreenLight,
+    promptBoxColor = MistSubBlockLight,
+    modalSurface = MistCardLight,
+    outlineDeep = MistAccentLight,
+    whiteText = MistTextPrimaryLight,
+    descriptionText = MistTextSecondaryLight,
+    brandGradient = Brush.horizontalGradient(listOf(MistPrimaryBtnBgLight, MistPrimaryBtnBgLight)),
+    commandTagGradient = Brush.horizontalGradient(listOf(MistPillBgLight, MistPillBgLight)),
+    headerGradient = Brush.verticalGradient(listOf(MistHeaderLight, MistHeaderLight)),
+    pageBackgroundGradient = Brush.verticalGradient(listOf(MistBgLight, MistBgLight)),
+    softBlueGradient = Brush.verticalGradient(listOf(MistSecondaryBtnBgLight, MistSecondaryBtnBgLight)),
+    commandCardGradient = Brush.verticalGradient(listOf(MistCardLight, MistCardLight)),
 )
 
-private val DefaultCommandTagGradient = Brush.horizontalGradient(
-    colors = listOf(BrandBlueStrong, BrandBlueStrongDark),
+private fun darkExtras(): BibliotecaExtras = BibliotecaExtras(
+    isGlassBlue = false,
+    isDark = true,
+    appBg = CobaltBgDark,
+    headerBg = CobaltHeaderDark,
+    cardBg = CobaltCardDark,
+    subBlockBg = CobaltSubBlockDark,
+    inputBg = CobaltInputDark,
+    cardBorder = CobaltBorderDark,
+    cardAccentBorder = CobaltAccentDark,
+    textPrimary = CobaltTextPrimaryDark,
+    textSecondary = CobaltTextSecondaryDark,
+    textMuted = CobaltTextMutedDark,
+    primaryBtnBg = CobaltPrimaryBtnBgDark,
+    primaryBtnText = CobaltPrimaryBtnTextDark,
+    secondaryBtnBg = CobaltSecondaryBtnBgDark,
+    secondaryBtnText = CobaltSecondaryBtnTextDark,
+    secondaryBtnBorder = CobaltSecondaryBtnBorderDark,
+    pillBg = CobaltPillBgDark,
+    pillText = CobaltPillTextDark,
+    pillBorder = CobaltPillBorderDark,
+    imageBadgeBg = CobaltImageBadgeBgDark,
+    imageBadgeText = CobaltImageBadgeTextDark,
+    varHighlight = CobaltVarHighlightDark,
+    starColor = CobaltStarActiveDark,
+    starInactiveColor = CobaltStarInactiveDark,
+    successColor = SuccessGreenDark,
+    promptBoxColor = CobaltSubBlockDark,
+    modalSurface = CobaltHeaderDark,
+    outlineDeep = CobaltAccentDark,
+    whiteText = CobaltTextPrimaryDark,
+    descriptionText = CobaltTextSecondaryDark,
+    brandGradient = Brush.horizontalGradient(listOf(CobaltPrimaryBtnBgDark, CobaltPrimaryBtnBgDark)),
+    commandTagGradient = Brush.horizontalGradient(listOf(CobaltPillBgDark, CobaltPillBgDark)),
+    headerGradient = Brush.verticalGradient(listOf(CobaltHeaderDark, CobaltHeaderDark)),
+    pageBackgroundGradient = Brush.verticalGradient(listOf(CobaltBgDark, CobaltBgDark)),
+    softBlueGradient = Brush.verticalGradient(listOf(CobaltSecondaryBtnBgDark, CobaltSecondaryBtnBgDark)),
+    commandCardGradient = Brush.verticalGradient(listOf(CobaltCardDark, CobaltCardDark)),
 )
 
-private val GlassHeaderGradient = Brush.horizontalGradient(
-    colors = listOf(GlassBlueDeep, GlassBlueTop, GlassBlueBright),
-)
-
-private val GlassPageGradient = Brush.verticalGradient(
-    colors = listOf(GlassBlueTop, GlassBlueMid, GlassBlueBright, GlassBlueLight),
-)
-
-private val GlassCardSoftGradient = Brush.verticalGradient(
-    colors = listOf(Color(0x36FFFFFF), Color(0x21FFFFFF)),
-)
-
-// ~20% lighter/softer blue tone strictly for command cards background
-private val GlassCommandCardGradient = Brush.verticalGradient(
-    colors = listOf(Color(0x4CFFFFFF), Color(0x3AFFFFFF)),
-)
-
-private val DarkPageGradient = Brush.verticalGradient(
-    colors = listOf(BrandBlackBg, Color(0xFF070B12)),
-)
-
-private val DarkSoftBlueGradient = Brush.verticalGradient(
-    colors = listOf(Color(0xFF111A2B), Color(0xFF0B111E)),
-)
-
-private val DarkCommandCardGradient = Brush.verticalGradient(
-    colors = listOf(Color(0xFF182235), Color(0xFF131B2B)),
-)
-
-val LocalBibliotecaExtras = staticCompositionLocalOf {
-    BibliotecaExtras(
-        isGlassBlue = true,
-        starColor = StarAmberLight,
-        successColor = SuccessGreenLight,
-        promptBoxColor = PromptBoxLight,
-        modalSurface = SurfaceDialogLight,
-        outlineDeep = OutlineLight,
-        cardBorder = OutlineLight,
-        whiteText = BrandWhiteText,
-        descriptionText = BrandWhiteText,
-        brandGradient = DefaultBrandGradient,
-        commandTagGradient = DefaultCommandTagGradient,
-        headerGradient = GlassHeaderGradient,
-        pageBackgroundGradient = GlassPageGradient,
-        softBlueGradient = GlassCardSoftGradient,
-        commandCardGradient = GlassCommandCardGradient,
-    )
-}
+val LocalBibliotecaExtras = staticCompositionLocalOf { lightExtras() }
 
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(7.dp),
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(16.dp),
     extraLarge = RoundedCornerShape(22.dp),
@@ -164,43 +216,17 @@ fun BibliotecaIATheme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else BlueGlassColorScheme
-    val extras = if (darkTheme) {
-        BibliotecaExtras(
-            isGlassBlue = false,
-            starColor = StarAmberDark,
-            successColor = SuccessGreenDark,
-            promptBoxColor = PromptBoxDark,
-            modalSurface = SurfaceDialogDark,
-            outlineDeep = BrandBlueOutline,
-            cardBorder = OutlineVariantDark,
-            whiteText = BrandSoftWhite,
-            descriptionText = BrandSoftWhite,
-            brandGradient = Brush.linearGradient(listOf(GlassBlueBright, GlassBlueMid, BrandBlueStrong)),
-            commandTagGradient = DefaultCommandTagGradient,
-            headerGradient = Brush.horizontalGradient(listOf(GlassBlueBright, GlassBlueMid, BrandBlueStrong)),
-            pageBackgroundGradient = DarkPageGradient,
-            softBlueGradient = DarkSoftBlueGradient,
-            commandCardGradient = DarkCommandCardGradient,
-        )
-    } else {
-        BibliotecaExtras(
-            isGlassBlue = true,
-            starColor = StarAmberLight,
-            successColor = SuccessGreenLight,
-            promptBoxColor = PromptBoxLight,
-            modalSurface = SurfaceDialogLight,
-            outlineDeep = Color(0x88FFFFFF),
-            cardBorder = Color(0x5EFFFFFF),
-            whiteText = BrandWhiteText,
-            descriptionText = BrandWhiteText,
-            brandGradient = DefaultBrandGradient,
-            commandTagGradient = DefaultCommandTagGradient,
-            headerGradient = GlassHeaderGradient,
-            pageBackgroundGradient = GlassPageGradient,
-            softBlueGradient = GlassCardSoftGradient,
-            commandCardGradient = GlassCommandCardGradient,
-        )
+    val colorScheme = if (darkTheme) CobaltDarkColorScheme else MistLightColorScheme
+    val extras = if (darkTheme) darkExtras() else lightExtras()
+    val view = LocalView.current
+
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !darkTheme
+            controller.isAppearanceLightNavigationBars = !darkTheme
+        }
     }
 
     CompositionLocalProvider(LocalBibliotecaExtras provides extras) {

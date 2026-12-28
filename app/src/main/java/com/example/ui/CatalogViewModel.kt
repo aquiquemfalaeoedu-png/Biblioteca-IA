@@ -242,6 +242,38 @@ class CatalogViewModel(
         }
     }
 
+    fun savePromptCopy(record: CommandRecord, resolvedPrompt: String) {
+        val baseSlug = record.cmd
+            .removePrefix("/")
+            .replace(Regex("[^a-zA-Z0-9]+"), "-")
+            .trim('-')
+            .lowercase()
+            .ifBlank { "prompt" }
+            .take(28)
+        val suffix = (System.currentTimeMillis() % 10000).toString()
+        val draft = CommandDraft(
+            originalKey = null,
+            cmd = "/$baseSlug-$suffix",
+            cat = "prompts",
+            sub = "Prompts salvos",
+            objetivos = record.objetivos.ifEmpty { listOf("Criar") },
+            desc = record.desc,
+            exemplo = record.exemplo,
+            prompt = resolvedPrompt,
+            uso = record.uso,
+            isCombo = false,
+        )
+        viewModelScope.launch {
+            runCatching {
+                repository.saveCommand(draft)
+            }.onSuccess {
+                _events.emit(UiEvent.Toast("Prompt salvo em Meus!"))
+            }.onFailure { err ->
+                _events.emit(UiEvent.Toast(err.message ?: "Erro ao salvar prompt."))
+            }
+        }
+    }
+
     fun requestDelete(record: CommandRecord) {
         _deletingRecord.value = record
     }

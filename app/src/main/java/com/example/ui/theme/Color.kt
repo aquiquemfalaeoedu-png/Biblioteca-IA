@@ -2,88 +2,76 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Sampled directly from user's frosted blue glass reference image
-val GlassBlueDeep = Color(0xFF185CC7)
-val GlassBlueTop = Color(0xFF1F6EDF)
-val GlassBlueMid = Color(0xFF226EDE)
-val GlassBlueBright = Color(0xFF2875E3)
-val GlassBlueLight = Color(0xFF3381EB)
-val GlassBlueHighlight = Color(0xFF4794F2)
+// ============================================================
+// MODO CLARO — Azul-Névoa Fosco (ZERO branco puro no fundo)
+// ============================================================
+val MistBgLight = Color(0xFFCFDCF0)
+val MistHeaderLight = Color(0xFFC1D2EC)
+val MistCardLight = Color(0xFFDDE7F6)
+val MistSubBlockLight = Color(0xFFCFDCF0)
+val MistInputLight = Color(0xFFEEF3FB)
+val MistBorderLight = Color(0xFFADC2E3)
+val MistAccentLight = Color(0xFF1D4ED8)
+val MistTextPrimaryLight = Color(0xFF0F1E38)
+val MistTextSecondaryLight = Color(0xFF243B61)
+val MistTextMutedLight = Color(0xFF425B85)
+val MistPrimaryBtnBgLight = Color(0xFF1D4ED8)
+val MistPrimaryBtnTextLight = Color(0xFFF8FAFC)
+val MistSecondaryBtnBgLight = Color(0xFFC4D5EE)
+val MistSecondaryBtnTextLight = Color(0xFF132647)
+val MistSecondaryBtnBorderLight = Color(0xFF9FB7DE)
+val MistPillBgLight = Color(0xFF1E3A8A)
+val MistPillTextLight = Color(0xFFDBEAFE)
+val MistPillBorderLight = Color(0xFF1D4ED8)
+val MistImageBadgeBgLight = Color(0xFFFDE68A)
+val MistImageBadgeTextLight = Color(0xFF78350F)
+val MistVarHighlightLight = Color(0xFF1D4ED8)
+val MistStarActiveLight = Color(0xFFD97706)
+val MistStarInactiveLight = Color(0xFF5E78A3)
 
-// Deep royal blue for high-contrast command tags & active pills
-val BrandBlueStrong = Color(0xFF0E449E)
-val BrandBlueStrongDark = Color(0xFF09327A)
-val BrandBlueOutline = Color(0xFF002060)
-val BrandWhiteText = Color(0xFFFFFFFF)
-val BrandSoftWhite = Color(0xFFF0F4FF)
-val BrandBlackBg = Color(0xFF010101)
+// ============================================================
+// MODO ESCURO — Azul Cobalto/Marinho Rico
+// ============================================================
+val CobaltBgDark = Color(0xFF173B82)
+val CobaltHeaderDark = Color(0xFF13316E)
+val CobaltCardDark = Color(0xFF1F4BA1)
+val CobaltSubBlockDark = Color(0xFF153678)
+val CobaltInputDark = Color(0xFF102A5E)
+val CobaltBorderDark = Color(0x4793C5FD) // rgba(147, 197, 253, 0.28)
+val CobaltAccentDark = Color(0xFF38BDF8)
+val CobaltTextPrimaryDark = Color(0xFFF1F5F9)
+val CobaltTextSecondaryDark = Color(0xFFDBEAFE)
+val CobaltTextMutedDark = Color(0xFF93C5FD)
+val CobaltPrimaryBtnBgDark = Color(0xFFE0F2FE)
+val CobaltPrimaryBtnTextDark = Color(0xFF0F295C)
+val CobaltSecondaryBtnBgDark = Color(0xFF2959B8)
+val CobaltSecondaryBtnTextDark = Color(0xFFF1F5F9)
+val CobaltSecondaryBtnBorderDark = Color(0x5293C5FD) // rgba(147, 197, 253, 0.32)
+val CobaltPillBgDark = Color(0xFF0F295C)
+val CobaltPillTextDark = Color(0xFF7DD3FC)
+val CobaltPillBorderDark = Color(0x4D7DD3FC) // rgba(125, 211, 252, 0.30)
+val CobaltImageBadgeBgDark = Color(0x33FBBF24) // rgba(251, 191, 36, 0.20)
+val CobaltImageBadgeTextDark = Color(0xFFFDE68A)
+val CobaltVarHighlightDark = Color(0xFF7DD3FC)
+val CobaltStarActiveDark = Color(0xFFFACC15)
+val CobaltStarInactiveDark = Color(0xFF93C5FD)
 
-// Default theme = Luminous Frosted Blue Glass (ZERO white background!)
-val BluePrimaryLight = Color(0xFFFFFFFF)
-val OnBluePrimaryLight = BrandBlueStrongDark
-val BlueContainerLight = Color(0x4D09327A) // crisp cobalt tint for chips/badges
-val OnBlueContainerLight = Color(0xFFFFFFFF)
+// Backwards-compatible aliases used by existing components
+val BrandBlueStrong = MistPrimaryBtnBgLight
+val BrandBlueStrongDark = MistPillBgLight
+val BrandBlueOutline = MistPillBorderLight
+val BrandWhiteText = Color(0xFFF8FAFC)
+val BrandSoftWhite = CobaltTextPrimaryDark
 
-val CyanSecondaryLight = Color(0xFFE0EEFF)
-val OnCyanSecondaryLight = BrandBlueStrongDark
-val CyanContainerLight = Color(0x4709327A)
-val OnCyanContainerLight = Color(0xFFFFFFFF)
-
-val TealTertiaryLight = Color(0xFFD6E9FF)
-val OnTealTertiaryLight = BrandBlueStrongDark
-val TealContainerLight = Color(0x4209327A)
-val OnTealContainerLight = Color(0xFFFFFFFF)
-
-val BackgroundLight = GlassBlueMid
-val SurfaceLight = GlassBlueTop
-val SurfaceCardLight = Color(0x29FFFFFF) // translucent frosted card over blue canvas
-val SurfaceDialogLight = Color(0xFF1A5AC4) // opaque rich blue for modals/menus/dialogs
-val SurfaceVariantLight = Color(0x45072866) // deep cobalt translucent box (high contrast for white text)
-val OnSurfaceLight = Color(0xFFFFFFFF)
-val OnSurfaceVariantLight = Color(0xEBF0F6FF)
-val OutlineLight = Color(0x66FFFFFF) // crisp frosted white glass edge
-val OutlineVariantLight = Color(0x40FFFFFF)
-
-val ErrorLight = Color(0xFFFFB4B4)
-val OnErrorLight = Color(0xFF5C0A0A)
-val ErrorContainerLight = Color(0xFF991B1B)
-val OnErrorContainerLight = Color(0xFFFFFFFF)
-
-// Semantic accents
-val StarAmberLight = Color(0xFFFDE047)
-val StarAmberDark = Color(0xFFFBBF24)
-val SuccessGreenLight = Color(0xFF4ADE80)
+// Semantic status accents
+val SuccessGreenLight = Color(0xFF15803D)
 val SuccessGreenDark = Color(0xFF34D399)
-val PromptBoxLight = Color(0x47072866)
-val PromptBoxDark = Color(0xFF121824)
+val ErrorLight = Color(0xFFB91C1C)
+val OnErrorLight = Color(0xFFF8FAFC)
+val ErrorContainerLight = Color(0xFFFEE2E2)
+val OnErrorContainerLight = Color(0xFF7F1D1D)
 
-// Optional Dark theme (#010101 black mode matching logo)
-val BluePrimaryDark = Color(0xFF2875E3)
-val OnBluePrimaryDark = Color(0xFFFFFFFF)
-val BlueContainerDark = Color(0xFF003B8E)
-val OnBlueContainerDark = Color(0xFFFFFFFF)
-
-val CyanSecondaryDark = Color(0xFF226EDE)
-val OnCyanSecondaryDark = Color(0xFFFFFFFF)
-val CyanContainerDark = Color(0xFF003175)
-val OnCyanContainerDark = Color(0xFFFFFFFF)
-
-val TealTertiaryDark = Color(0xFF1F6EDF)
-val OnTealTertiaryDark = Color(0xFFFFFFFF)
-val TealContainerDark = Color(0xFF002961)
-val OnTealContainerDark = Color(0xFFFFFFFF)
-
-val BackgroundDark = BrandBlackBg
-val SurfaceDark = Color(0xFF080A0F)
-val SurfaceCardDark = Color(0xFF0F141E)
-val SurfaceDialogDark = Color(0xFF0F141E)
-val SurfaceVariantDark = Color(0xFF182235)
-val OnSurfaceDark = Color(0xFFF0F0F0)
-val OnSurfaceVariantDark = Color(0xFFB8CCE8)
-val OutlineDark = BrandBlueOutline
-val OutlineVariantDark = Color(0xFF1B3361)
-
-val ErrorDark = Color(0xFFFF7A7A)
-val OnErrorDark = Color(0xFF010101)
+val ErrorDark = Color(0xFFFCA5A5)
+val OnErrorDark = Color(0xFF450A0A)
 val ErrorContainerDark = Color(0xFF7F1D1D)
-val OnErrorContainerDark = Color(0xFFFFFFFF)
+val OnErrorContainerDark = Color(0xFFFECACA)

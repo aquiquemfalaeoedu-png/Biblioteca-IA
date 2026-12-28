@@ -9,6 +9,8 @@
     <string name="action_import_backup">Importar Backup</string>
     <string name="action_filters">Filtros</string>
     <string name="action_theme_toggle">Alternar tema</string>
+    <string name="action_theme_to_dark">Modo escuro</string>
+    <string name="action_theme_to_light">Modo claro</string>
     <string name="action_new_command">Novo comando / combo</string>
     <string name="action_new_prompt">Novo prompt</string>
     <string name="action_clear_filters">Limpar filtros</string>
@@ -34,20 +36,24 @@
     <string name="filter_reset">Limpar tudo</string>
 
     <!-- Card de comando -->
-    <string name="card_copy_command">Copiar Comando</string>
+    <string name="card_copy_command">Só comando</string>
     <string name="card_copy_prompt">Copiar Prompt</string>
     <string name="card_copied">Copiado!</string>
+    <string name="card_save">Salvar</string>
     <string name="card_favorite_add">Favoritar</string>
     <string name="card_favorite_remove">Remover favorito</string>
     <string name="card_example_label">Exemplo</string>
+    <string name="card_tab_steps">Como usar</string>
+    <string name="card_tab_example">Exemplo prático</string>
     <string name="card_prompt_label">Prompt completo</string>
     <string name="card_topic_label">Personalizar tema (opcional)</string>
-    <string name="card_topic_placeholder">Ex.: minha moto CG 160 ou loja de bairro</string>
+    <string name="card_topic_placeholder">Personalizar com seu tema (opcional)...</string>
     <string name="card_steps_label">Como usar</string>
     <string name="card_diff_label">Diferença e dicas</string>
     <string name="card_similar_label">Relacionados</string>
-    <string name="card_show_more">Ver detalhes</string>
-    <string name="card_show_less">Ocultar detalhes</string>
+    <string name="card_show_more">Detalhes</string>
+    <string name="card_show_less">Ocultar</string>
+    <string name="badge_with_image">Com imagem</string>
     <string name="card_edit">Editar</string>
     <string name="card_delete">Excluir</string>
     <string name="card_restore">Restaurar original</string>

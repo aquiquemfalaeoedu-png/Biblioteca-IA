@@ -373,379 +373,30 @@ fun BibliotecaScreen(
                     val effectiveShowChrome = showChrome || state.filteredCommands.isEmpty()
 
                     Column(modifier = contentModifier) {
-                        // Top pinned container: frosted blue gradient header + sticky search + wrapped filters (ZERO white background!)
+                        // Top pinned container: ZERO title bar — single-row Search + ⋮ Menu + 4 filter pills
                         Surface(
-                            color = Color.Transparent,
+                            color = extras.headerBg,
                             tonalElevation = 0.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(extras.headerGradient),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
-                                // Ultra-compact collapsible header bar
-                                AnimatedVisibility(
-                                    visible = effectiveShowChrome,
-                                    enter = expandVertically(tween(180)) + fadeIn(tween(160)),
-                                    exit = shrinkVertically(tween(160)) + fadeOut(tween(120)),
-                                ) {
-                                    Column {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(38.dp)
-                                                .background(extras.headerGradient)
-                                                .padding(start = 12.dp, end = 2.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                        ) {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(7.dp),
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Surface(
-                                                    shape = RoundedCornerShape(6.dp),
-                                                    color = extras.whiteText.copy(alpha = 0.18f),
-                                                    border = BorderStroke(
-                                                        0.8.dp,
-                                                        extras.outlineDeep.copy(alpha = 0.45f),
-                                                    ),
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier.size(22.dp),
-                                                        contentAlignment = Alignment.Center,
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Outlined.AutoAwesome,
-                                                            contentDescription = null,
-                                                            tint = extras.whiteText,
-                                                            modifier = Modifier.size(13.dp),
-                                                        )
-                                                    }
-                                                }
-                                                Text(
-                                                    text = stringResource(R.string.app_name),
-                                                    style = MaterialTheme.typography.titleSmall.copy(
-                                                        fontWeight = FontWeight.Bold,
-                                                    ),
-                                                    color = extras.whiteText,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
-                                                Surface(
-                                                    shape = RoundedCornerShape(5.dp),
-                                                    color = Color(0x3D09327A),
-                                                ) {
-                                                    Text(
-                                                        text = state.totalActiveCommands.toString(),
-                                                        style = MaterialTheme.typography.labelSmall.copy(
-                                                            fontWeight = FontWeight.Bold,
-                                                        ),
-                                                        color = extras.whiteText.copy(alpha = 0.94f),
-                                                        maxLines = 1,
-                                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                                                    )
-                                                }
-                                            }
+                                val activeSheetFilters = listOfNotNull(
+                                    state.filters.categoryKey,
+                                    state.filters.subcategory,
+                                    state.filters.objective,
+                                ).size
 
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .widthIn(min = 44.dp)
-                                                        .height(38.dp)
-                                                        .clip(RoundedCornerShape(8.dp))
-                                                        .clickable { viewModel.toggleDarkTheme(isDarkTheme) }
-                                                        .testTag("theme_toggle_button"),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Icon(
-                                                        imageVector = if (isDarkTheme) {
-                                                            Icons.Outlined.LightMode
-                                                        } else {
-                                                            Icons.Outlined.DarkMode
-                                                        },
-                                                        contentDescription = stringResource(R.string.action_theme_toggle),
-                                                        tint = extras.whiteText,
-                                                        modifier = Modifier.size(18.dp),
-                                                    )
-                                                }
-                                                Box {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .widthIn(min = 44.dp)
-                                                            .height(38.dp)
-                                                            .clip(RoundedCornerShape(8.dp))
-                                                            .clickable { showOverflowMenu = true }
-                                                            .testTag("overflow_menu_button"),
-                                                        contentAlignment = Alignment.Center,
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.MoreVert,
-                                                            contentDescription = stringResource(R.string.action_more_options),
-                                                            tint = extras.whiteText,
-                                                            modifier = Modifier.size(19.dp),
-                                                        )
-                                                    }
-                                                    DropdownMenu(
-                                                        expanded = showOverflowMenu,
-                                                        onDismissRequest = { showOverflowMenu = false },
-                                                        containerColor = extras.modalSurface,
-                                                    ) {
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(
-                                                                    text = stringResource(R.string.action_gemini_assistant),
-                                                                    fontWeight = FontWeight.Bold,
-                                                                )
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.AutoAwesome,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                geminiViewModel.reset()
-                                                                geminiRequest = GeminiLaunchRequest()
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_gemini_assistant"),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(
-                                                                    text = stringResource(R.string.action_new_command),
-                                                                    fontWeight = FontWeight.SemiBold,
-                                                                )
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Rounded.Add,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                viewModel.openCreateEditor(EditorMode.COMMAND)
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_new_command"),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(
-                                                                    text = stringResource(R.string.action_new_prompt),
-                                                                    fontWeight = FontWeight.SemiBold,
-                                                                )
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.EditNote,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                viewModel.openCreateEditor(EditorMode.PROMPT)
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_new_prompt"),
-                                                        )
-                                                        HorizontalDivider(
-                                                            color = MaterialTheme.colorScheme.outlineVariant,
-                                                            modifier = Modifier.padding(vertical = 4.dp),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(
-                                                                    text = "${stringResource(R.string.tab_with_preview)} (${state.totalWithPreview})",
-                                                                    fontWeight = if (state.filters.quickTab == QuickTab.WITH_PREVIEW) {
-                                                                        FontWeight.Bold
-                                                                    } else {
-                                                                        FontWeight.Normal
-                                                                    },
-                                                                )
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.Image,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            trailingIcon = if (state.filters.quickTab == QuickTab.WITH_PREVIEW) {
-                                                                {
-                                                                    Icon(
-                                                                        imageVector = Icons.Rounded.Check,
-                                                                        contentDescription = null,
-                                                                        tint = MaterialTheme.colorScheme.primary,
-                                                                        modifier = Modifier.size(18.dp),
-                                                                    )
-                                                                }
-                                                            } else {
-                                                                null
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                showCategoriesPanel = false
-                                                                viewModel.selectQuickTab(QuickTab.WITH_PREVIEW)
-                                                                scope.launch { listState.animateScrollToItem(0) }
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_with_preview"),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(
-                                                                    text = stringResource(R.string.tab_recents),
-                                                                    fontWeight = if (state.filters.quickTab == QuickTab.RECENTS) {
-                                                                        FontWeight.Bold
-                                                                    } else {
-                                                                        FontWeight.Normal
-                                                                    },
-                                                                )
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.History,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            trailingIcon = if (state.filters.quickTab == QuickTab.RECENTS) {
-                                                                {
-                                                                    Icon(
-                                                                        imageVector = Icons.Rounded.Check,
-                                                                        contentDescription = null,
-                                                                        tint = MaterialTheme.colorScheme.primary,
-                                                                        modifier = Modifier.size(18.dp),
-                                                                    )
-                                                                }
-                                                            } else {
-                                                                null
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                showCategoriesPanel = false
-                                                                viewModel.selectQuickTab(QuickTab.RECENTS)
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_recents"),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(
-                                                                    text = "${stringResource(R.string.tab_custom)} (${state.totalCustom})",
-                                                                    fontWeight = if (state.filters.quickTab == QuickTab.CUSTOM) {
-                                                                        FontWeight.Bold
-                                                                    } else {
-                                                                        FontWeight.Normal
-                                                                    },
-                                                                )
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.PersonOutline,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            trailingIcon = if (state.filters.quickTab == QuickTab.CUSTOM) {
-                                                                {
-                                                                    Icon(
-                                                                        imageVector = Icons.Rounded.Check,
-                                                                        contentDescription = null,
-                                                                        tint = MaterialTheme.colorScheme.primary,
-                                                                        modifier = Modifier.size(18.dp),
-                                                                    )
-                                                                }
-                                                            } else {
-                                                                null
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                showCategoriesPanel = false
-                                                                viewModel.selectQuickTab(QuickTab.CUSTOM)
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_custom"),
-                                                        )
-                                                        HorizontalDivider(
-                                                            color = MaterialTheme.colorScheme.outlineVariant,
-                                                            modifier = Modifier.padding(vertical = 4.dp),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(stringResource(R.string.action_export_backup))
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.FileDownload,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                viewModel.prepareExportBackup()
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_export_backup"),
-                                                        )
-                                                        DropdownMenuItem(
-                                                            text = {
-                                                                Text(stringResource(R.string.action_import_backup))
-                                                            },
-                                                            leadingIcon = {
-                                                                Icon(
-                                                                    imageVector = Icons.Outlined.FileUpload,
-                                                                    contentDescription = null,
-                                                                    tint = MaterialTheme.colorScheme.primary,
-                                                                )
-                                                            },
-                                                            onClick = {
-                                                                showOverflowMenu = false
-                                                                importLauncher.launch(
-                                                                    arrayOf("application/json", "text/plain", "*/*"),
-                                                                )
-                                                            },
-                                                            modifier = Modifier
-                                                                .heightIn(min = 48.dp)
-                                                                .testTag("menu_import_backup"),
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        HorizontalDivider(
-                                            thickness = 1.dp,
-                                            color = extras.outlineDeep.copy(alpha = 0.5f),
-                                        )
-                                    }
-                                }
-
-                                // Pinned Search Bar ("Buscar comando") — ALWAYS visible!
+                                // Single-line top bar: Search (flex:1) + compact ⋮ Menu (38dp visual inside accessible touch target)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(
                                             start = 12.dp,
-                                            end = 12.dp,
-                                            top = 4.dp,
-                                            bottom = if (effectiveShowChrome) 1.dp else 5.dp,
+                                            end = 8.dp,
+                                            top = 6.dp,
+                                            bottom = if (effectiveShowChrome) 2.dp else 6.dp,
                                         ),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     OutlinedTextField(
@@ -762,7 +413,8 @@ fun BibliotecaScreen(
                                             Icon(
                                                 imageVector = Icons.Outlined.Search,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
+                                                tint = extras.textMuted,
+                                                modifier = Modifier.size(19.dp),
                                             )
                                         },
                                         trailingIcon = {
@@ -774,74 +426,55 @@ fun BibliotecaScreen(
                                                     Icon(
                                                         imageVector = Icons.Outlined.Close,
                                                         contentDescription = stringResource(R.string.search_clear),
+                                                        tint = extras.textMuted,
+                                                        modifier = Modifier.size(18.dp),
                                                     )
                                                 }
                                             }
                                         },
                                         singleLine = true,
-                                        shape = RoundedCornerShape(14.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = OutlinedTextFieldDefaults.colors(
-                                            focusedContainerColor = Color(0x36FFFFFF),
-                                            unfocusedContainerColor = Color(0x26FFFFFF),
-                                            focusedBorderColor = extras.whiteText,
+                                            focusedContainerColor = extras.inputBg,
+                                            unfocusedContainerColor = extras.inputBg,
+                                            focusedBorderColor = extras.cardAccentBorder,
                                             unfocusedBorderColor = extras.cardBorder,
-                                            focusedTextColor = extras.whiteText,
-                                            unfocusedTextColor = extras.whiteText,
-                                            focusedPlaceholderColor = extras.whiteText.copy(alpha = 0.78f),
-                                            unfocusedPlaceholderColor = extras.whiteText.copy(alpha = 0.78f),
-                                            cursorColor = extras.whiteText,
+                                            focusedTextColor = extras.textPrimary,
+                                            unfocusedTextColor = extras.textPrimary,
+                                            focusedPlaceholderColor = extras.textMuted,
+                                            unfocusedPlaceholderColor = extras.textMuted,
+                                            cursorColor = extras.cardAccentBorder,
                                         ),
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("search_input"),
                                     )
 
-                                    AnimatedVisibility(
-                                        visible = effectiveShowChrome,
-                                        enter = fadeIn(tween(180)),
-                                        exit = fadeOut(tween(120)),
-                                    ) {
-                                        val activeSheetFilters = listOfNotNull(
-                                            state.filters.categoryKey,
-                                            state.filters.subcategory,
-                                            state.filters.objective,
-                                        ).size
-                                        Surface(
-                                            shape = RoundedCornerShape(14.dp),
-                                            color = Color.Transparent,
-                                            border = BorderStroke(
-                                                1.dp,
-                                                if (activeSheetFilters > 0) {
-                                                    extras.outlineDeep
-                                                } else {
-                                                    extras.outlineDeep.copy(alpha = 0.28f)
-                                                },
-                                            ),
+                                    Box {
+                                        Box(
+                                            modifier = Modifier
+                                                .heightIn(min = 48.dp)
+                                                .widthIn(min = 44.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .clickable { showOverflowMenu = true }
+                                                .testTag("overflow_menu_button"),
+                                            contentAlignment = Alignment.Center,
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(48.dp)
-                                                    .background(
-                                                        if (activeSheetFilters > 0) {
-                                                            extras.brandGradient
-                                                        } else {
-                                                            extras.softBlueGradient
-                                                        },
-                                                    ),
-                                                contentAlignment = Alignment.Center,
+                                            Surface(
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = extras.secondaryBtnBg,
+                                                border = BorderStroke(1.dp, extras.secondaryBtnBorder),
                                             ) {
-                                                IconButton(
-                                                    onClick = { showFilterSheet = true },
-                                                    modifier = Modifier
-                                                        .size(48.dp)
-                                                        .testTag("open_filters_button"),
+                                                Box(
+                                                    modifier = Modifier.size(38.dp),
+                                                    contentAlignment = Alignment.Center,
                                                 ) {
                                                     BadgedBox(
                                                         badge = {
                                                             if (activeSheetFilters > 0) {
                                                                 Badge(
-                                                                    containerColor = extras.whiteText,
-                                                                    contentColor = BrandBlueStrongDark,
+                                                                    containerColor = extras.primaryBtnBg,
+                                                                    contentColor = extras.primaryBtnText,
                                                                 ) {
                                                                     Text(activeSheetFilters.toString())
                                                                 }
@@ -849,22 +482,311 @@ fun BibliotecaScreen(
                                                         },
                                                     ) {
                                                         Icon(
-                                                            imageVector = Icons.Outlined.FilterList,
-                                                            contentDescription = stringResource(R.string.action_filters),
-                                                            tint = if (activeSheetFilters > 0) {
-                                                                extras.whiteText
-                                                            } else {
-                                                                MaterialTheme.colorScheme.primary
-                                                            },
+                                                            imageVector = Icons.Rounded.MoreVert,
+                                                            contentDescription = stringResource(R.string.action_more_options),
+                                                            tint = extras.secondaryBtnText,
+                                                            modifier = Modifier.size(20.dp),
                                                         )
                                                     }
                                                 }
                                             }
                                         }
+
+                                        DropdownMenu(
+                                            expanded = showOverflowMenu,
+                                            onDismissRequest = { showOverflowMenu = false },
+                                            containerColor = extras.modalSurface,
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = if (isDarkTheme) {
+                                                            stringResource(R.string.action_theme_to_light)
+                                                        } else {
+                                                            stringResource(R.string.action_theme_to_dark)
+                                                        },
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = if (isDarkTheme) {
+                                                            Icons.Outlined.LightMode
+                                                        } else {
+                                                            Icons.Outlined.DarkMode
+                                                        },
+                                                        contentDescription = null,
+                                                        tint = extras.cardAccentBorder,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    viewModel.toggleDarkTheme(isDarkTheme)
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("theme_toggle_button"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_filters),
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.FilterList,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    showFilterSheet = true
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("open_filters_button"),
+                                            )
+                                            HorizontalDivider(
+                                                color = extras.cardBorder,
+                                                modifier = Modifier.padding(vertical = 4.dp),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_gemini_assistant),
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.AutoAwesome,
+                                                        contentDescription = null,
+                                                        tint = extras.cardAccentBorder,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    geminiViewModel.reset()
+                                                    geminiRequest = GeminiLaunchRequest()
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_gemini_assistant"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_new_command),
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Add,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    viewModel.openCreateEditor(EditorMode.COMMAND)
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_new_command"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_new_prompt),
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.EditNote,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    viewModel.openCreateEditor(EditorMode.PROMPT)
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_new_prompt"),
+                                            )
+                                            HorizontalDivider(
+                                                color = extras.cardBorder,
+                                                modifier = Modifier.padding(vertical = 4.dp),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = "${stringResource(R.string.tab_with_preview)} (${state.totalWithPreview})",
+                                                        fontWeight = if (state.filters.quickTab == QuickTab.WITH_PREVIEW) FontWeight.Bold else FontWeight.Normal,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.Image,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                trailingIcon = if (state.filters.quickTab == QuickTab.WITH_PREVIEW) {
+                                                    {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Check,
+                                                            contentDescription = null,
+                                                            tint = extras.cardAccentBorder,
+                                                            modifier = Modifier.size(18.dp),
+                                                        )
+                                                    }
+                                                } else null,
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    showCategoriesPanel = false
+                                                    viewModel.selectQuickTab(QuickTab.WITH_PREVIEW)
+                                                    scope.launch { listState.animateScrollToItem(0) }
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_with_preview"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.tab_recents),
+                                                        fontWeight = if (state.filters.quickTab == QuickTab.RECENTS) FontWeight.Bold else FontWeight.Normal,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.History,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                trailingIcon = if (state.filters.quickTab == QuickTab.RECENTS) {
+                                                    {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Check,
+                                                            contentDescription = null,
+                                                            tint = extras.cardAccentBorder,
+                                                            modifier = Modifier.size(18.dp),
+                                                        )
+                                                    }
+                                                } else null,
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    showCategoriesPanel = false
+                                                    viewModel.selectQuickTab(QuickTab.RECENTS)
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_recents"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = "${stringResource(R.string.tab_custom)} (${state.totalCustom})",
+                                                        fontWeight = if (state.filters.quickTab == QuickTab.CUSTOM) FontWeight.Bold else FontWeight.Normal,
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.PersonOutline,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                trailingIcon = if (state.filters.quickTab == QuickTab.CUSTOM) {
+                                                    {
+                                                        Icon(
+                                                            imageVector = Icons.Rounded.Check,
+                                                            contentDescription = null,
+                                                            tint = extras.cardAccentBorder,
+                                                            modifier = Modifier.size(18.dp),
+                                                        )
+                                                    }
+                                                } else null,
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    showCategoriesPanel = false
+                                                    viewModel.selectQuickTab(QuickTab.CUSTOM)
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_custom"),
+                                            )
+                                            HorizontalDivider(
+                                                color = extras.cardBorder,
+                                                modifier = Modifier.padding(vertical = 4.dp),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_export_backup),
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.FileDownload,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    viewModel.prepareExportBackup()
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_export_backup"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(R.string.action_import_backup),
+                                                        color = extras.textPrimary,
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    Icon(
+                                                        imageVector = Icons.Outlined.FileUpload,
+                                                        contentDescription = null,
+                                                        tint = extras.textSecondary,
+                                                    )
+                                                },
+                                                onClick = {
+                                                    showOverflowMenu = false
+                                                    importLauncher.launch(
+                                                        arrayOf("application/json", "text/plain", "*/*"),
+                                                    )
+                                                },
+                                                modifier = Modifier
+                                                    .heightIn(min = 48.dp)
+                                                    .testTag("menu_import_backup"),
+                                            )
+                                        }
                                     }
                                 }
 
-                                // Single aligned row of 4 core buttons (Recentes & Meus moved to ⋮ menu)
+                                // Single aligned row of 4 filter pills with total count inside "Todos (N)"
                                 AnimatedVisibility(
                                     visible = effectiveShowChrome,
                                     enter = expandVertically(tween(180)) + fadeIn(tween(160)),
@@ -874,33 +796,33 @@ fun BibliotecaScreen(
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 12.dp, vertical = 2.dp),
+                                                .padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
                                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             QuickTabPill(
-                                                label = stringResource(R.string.tab_all),
-                                                selected = state.filters.quickTab == QuickTab.ALL && !showCategoriesPanel,
+                                                label = "${stringResource(R.string.tab_all)} (${state.totalActiveCommands})",
+                                                selected = state.filters.quickTab == QuickTab.ALL && !showCategoriesPanel && state.filters.categoryKey == null,
                                                 onClick = {
                                                     showCategoriesPanel = false
                                                     viewModel.selectQuickTab(QuickTab.ALL)
                                                 },
                                                 tag = "tab_all",
-                                                modifier = Modifier.weight(0.78f),
+                                                modifier = Modifier.weight(1.12f),
                                             )
                                             QuickTabPill(
                                                 label = stringResource(R.string.tab_favorites),
                                                 selected = state.filters.quickTab == QuickTab.FAVORITES,
                                                 onClick = { viewModel.selectQuickTab(QuickTab.FAVORITES) },
                                                 tag = "tab_favorites",
-                                                modifier = Modifier.weight(0.96f),
+                                                modifier = Modifier.weight(0.92f),
                                             )
                                             QuickTabPill(
                                                 label = stringResource(R.string.tab_combos),
                                                 selected = state.filters.quickTab == QuickTab.COMBOS,
                                                 onClick = { viewModel.selectQuickTab(QuickTab.COMBOS) },
                                                 tag = "tab_combos",
-                                                modifier = Modifier.weight(0.90f),
+                                                modifier = Modifier.weight(0.84f),
                                             )
                                             CategoryTogglePill(
                                                 expanded = showCategoriesPanel,
@@ -911,32 +833,32 @@ fun BibliotecaScreen(
                                                         scope.launch { listState.animateScrollToItem(0) }
                                                     }
                                                 },
-                                                modifier = Modifier.weight(1.36f),
+                                                modifier = Modifier.weight(1.12f),
                                             )
                                         }
 
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 14.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                        ) {
-                                            Text(
-                                                text = if (state.filteredCommands.size == 1) {
-                                                    stringResource(R.string.results_count_one)
-                                                } else {
-                                                    stringResource(R.string.results_count_many, state.filteredCommands.size)
-                                                },
-                                                style = MaterialTheme.typography.labelMedium.copy(
-                                                    fontWeight = FontWeight.SemiBold,
-                                                ),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        if (state.filters.hasAnyFilter) {
+                                            Row(
                                                 modifier = Modifier
-                                                    .padding(vertical = 4.dp)
-                                                    .testTag("results_count_text"),
-                                            )
-                                            if (state.filters.hasAnyFilter) {
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 14.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                            ) {
+                                                Text(
+                                                    text = if (state.filteredCommands.size == 1) {
+                                                        stringResource(R.string.results_count_one)
+                                                    } else {
+                                                        stringResource(R.string.results_count_many, state.filteredCommands.size)
+                                                    },
+                                                    style = MaterialTheme.typography.labelMedium.copy(
+                                                        fontWeight = FontWeight.SemiBold,
+                                                    ),
+                                                    color = extras.textMuted,
+                                                    modifier = Modifier
+                                                        .padding(vertical = 2.dp)
+                                                        .testTag("results_count_text"),
+                                                )
                                                 TextButton(
                                                     onClick = {
                                                         showCategoriesPanel = false
@@ -950,6 +872,7 @@ fun BibliotecaScreen(
                                                     Text(
                                                         text = stringResource(R.string.action_clear_filters),
                                                         style = MaterialTheme.typography.labelMedium,
+                                                        color = extras.cardAccentBorder,
                                                     )
                                                 }
                                             }
@@ -1064,7 +987,7 @@ fun BibliotecaScreen(
                                     }
                                 }
 
-                                HorizontalDivider(color = extras.outlineDeep.copy(alpha = 0.16f))
+                                HorizontalDivider(color = extras.cardBorder)
                             }
                         }
 
@@ -1086,15 +1009,10 @@ fun BibliotecaScreen(
                             if (showCategoriesPanel) {
                                 item(key = "categories_cards_panel") {
                                     Surface(
-                                        shape = RoundedCornerShape(16.dp),
-                                        color = Color.Transparent,
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = extras.subBlockBg,
                                         border = BorderStroke(1.dp, extras.cardBorder),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(
-                                                brush = extras.softBlueGradient,
-                                                shape = RoundedCornerShape(16.dp),
-                                            ),
+                                        modifier = Modifier.fillMaxWidth(),
                                     ) {
                                         Column(
                                             modifier = Modifier.padding(14.dp),
@@ -1203,6 +1121,9 @@ fun BibliotecaScreen(
                                         onCopy = { label, text -> copyToClipboard(record, label, text) },
                                         onToggleFavorite = { viewModel.toggleFavorite(record) },
                                         onEdit = { viewModel.openEditEditor(record) },
+                                        onSavePrompt = { resolvedPrompt ->
+                                            viewModel.savePromptCopy(record, resolvedPrompt)
+                                        },
                                         onDelete = { viewModel.requestDelete(record) },
                                         onRestoreOriginal = { viewModel.restoreOriginal(record) },
                                         onJumpToCommand = { cmd ->
@@ -1239,8 +1160,8 @@ fun BibliotecaScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = if (extras.isGlassBlue) Color(0xB809327A) else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-                            border = BorderStroke(1.dp, Color(0x73FFFFFF)),
+                            color = extras.primaryBtnBg,
+                            border = BorderStroke(1.dp, extras.primaryBtnBg),
                             shadowElevation = 3.dp,
                         ) {
                             IconButton(
@@ -1255,7 +1176,7 @@ fun BibliotecaScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.KeyboardArrowUp,
                                     contentDescription = stringResource(R.string.scroll_to_top),
-                                    tint = Color.White,
+                                    tint = extras.primaryBtnText,
                                     modifier = Modifier.size(22.dp),
                                 )
                             }
@@ -1438,17 +1359,16 @@ private fun QuickTabPill(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
-            color = Color.Transparent,
+            color = if (selected) extras.primaryBtnBg else extras.secondaryBtnBg,
             border = BorderStroke(
                 width = 1.dp,
-                color = if (selected) extras.outlineDeep else extras.outlineDeep.copy(alpha = 0.25f),
+                color = if (selected) extras.primaryBtnBg else extras.secondaryBtnBorder,
             ),
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (selected) extras.brandGradient else extras.softBlueGradient)
-                    .padding(horizontal = 6.dp, vertical = 7.dp),
+                    .padding(horizontal = 5.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -1456,7 +1376,7 @@ private fun QuickTabPill(
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                     ),
-                    color = if (selected) extras.whiteText else MaterialTheme.colorScheme.onSurface,
+                    color = if (selected) extras.primaryBtnText else extras.secondaryBtnText,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
@@ -1488,30 +1408,29 @@ private fun CategoryTogglePill(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
-            color = Color.Transparent,
+            color = if (active) extras.primaryBtnBg else extras.secondaryBtnBg,
             border = BorderStroke(
                 width = 1.dp,
-                color = if (active) extras.outlineDeep else extras.outlineDeep.copy(alpha = 0.28f),
+                color = if (active) extras.primaryBtnBg else extras.secondaryBtnBorder,
             ),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (active) extras.brandGradient else extras.softBlueGradient)
-                    .padding(horizontal = 6.dp, vertical = 7.dp),
+                    .padding(horizontal = 5.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.GridView,
                     contentDescription = null,
-                    tint = if (active) extras.whiteText else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp),
+                    tint = if (active) extras.primaryBtnText else extras.secondaryBtnText,
+                    modifier = Modifier.size(13.dp),
                 )
                 Text(
                     text = "Categorias",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = if (active) extras.whiteText else MaterialTheme.colorScheme.primary,
+                    color = if (active) extras.primaryBtnText else extras.secondaryBtnText,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
@@ -1519,8 +1438,8 @@ private fun CategoryTogglePill(
                 Icon(
                     imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
                     contentDescription = null,
-                    tint = if (active) extras.whiteText else MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp),
+                    tint = if (active) extras.primaryBtnText else extras.secondaryBtnText,
+                    modifier = Modifier.size(13.dp),
                 )
             }
         }
