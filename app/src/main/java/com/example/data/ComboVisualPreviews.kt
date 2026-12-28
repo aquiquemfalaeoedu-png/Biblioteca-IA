@@ -58,45 +58,23 @@ object ComboVisualPreviews {
     )
 
     /**
-     * Mapeamento por chave normalizada (`cmd.trim().lowercase()`).
-     * Abrange 30 combos visuais/técnicos e 114 comandos individuais das mesmas
-     * categorias (100% da categoria `diagramas` e comandos equivalentes).
+     * Mapeamento auditado por chave normalizada (`cmd.trim().lowercase()`).
+     * Apenas 31 itens (8 combos + 23 comandos) cuja saída visual corresponde
+     * diretamente às 5 ilustrações empacotadas offline, evitando repetições
+     * em comandos genéricos, textuais ou de outros formatos visuais.
      */
     private val previewsByCommandKey: Map<String, ComboVisualPreview> = mapOf(
-        // === VISTA EXPLODIDA, DESMONTAGEM, MANUAIS E PROCEDIMENTOS ===
+        // === VISTA EXPLODIDA E DESMONTAGEM DE PEÇAS (6 itens) ===
         // Combos
         "/manualtecnico + /stepbystep + /anatomy + /explodedview" to explodedManualPreview, // item 882
         "/manual + /stepbystep + /anatomy + /explodedview" to explodedManualPreview, // extra 6
         "/explodedview + /anatomy + /layers" to explodedManualPreview, // item 900
-        "/expert + /stepbystep + /checklist + /mistakes" to explodedManualPreview, // item 879
-        "/sop + /checklist + /manual" to explodedManualPreview, // item 901
-        "/mistakes + /dosanddonts + /bestpractice" to explodedManualPreview, // item 903
         // Comandos individuais
         "/explodedview" to explodedManualPreview,
         "/teardown" to explodedManualPreview,
         "/partsdiagram" to explodedManualPreview,
-        "/construction" to explodedManualPreview,
-        "/materialcallout" to explodedManualPreview,
-        "/annotated" to explodedManualPreview,
-        "/manual" to explodedManualPreview,
-        "/manualservico" to explodedManualPreview,
-        "/manualtecnico" to explodedManualPreview,
-        "/sop" to explodedManualPreview,
-        "/playbook" to explodedManualPreview,
-        "/desmontagem" to explodedManualPreview,
-        "/blueprint" to explodedManualPreview,
-        "/orthographic" to explodedManualPreview,
-        "/dimensioned" to explodedManualPreview,
-        "/footweartechpack" to explodedManualPreview,
-        "/stepbystep" to explodedManualPreview,
-        "/checklist" to explodedManualPreview,
-        "/mistakes" to explodedManualPreview,
-        "/dosanddonts" to explodedManualPreview,
-        "/bestpractice" to explodedManualPreview,
-        "/workshopscene" to explodedManualPreview,
-        "/levitationrig" to explodedManualPreview,
 
-        // === RAIO X, CORTE TRANSVERSAL, ANATOMIA INTERNA E CAMADAS ===
+        // === RAIO X, CORTE TRANSVERSAL E INTERIOR (8 itens) ===
         // Combos
         "/xray + /inside + /cutaway + /anatomy + /layers + /cycle" to xrayCutawayPreview, // item 897
         "/expert + /research + /sources + /factcheck + /anatomy + /explodedview + /xray + /crosssection + /stepbystep + /checklist" to xrayCutawayPreview, // item 895
@@ -105,72 +83,19 @@ object ComboVisualPreviews {
         "/cutaway" to xrayCutawayPreview,
         "/crosssection" to xrayCutawayPreview,
         "/ghostedview" to xrayCutawayPreview,
-        "/skeletalview" to xrayCutawayPreview,
-        "/anatomy" to xrayCutawayPreview,
-        "/3danatomy" to xrayCutawayPreview,
         "/inside" to xrayCutawayPreview,
-        "/layers" to xrayCutawayPreview,
-        "/layerview" to xrayCutawayPreview,
         "/layercut" to xrayCutawayPreview,
-        "/microscopic" to xrayCutawayPreview,
-        "/macroscopic" to xrayCutawayPreview,
 
-        // === FLUXOGRAMA DE FALHAS, ESQUEMAS, PROCESSOS E MAPAS ===
-        // Combos
+        // === FLUXOGRAMA DE DECISÃO E FALHAS (3 itens) ===
+        // Combo
         "/rootcause + /flowchart + /schematic" to faultFlowchartPreview, // item 899
-        "/expert + /rootcause + /fivewhys + /actionplan + /factcheck" to faultFlowchartPreview, // item 877
-        "/expert + /rootcause + /fivewhys + /actionplan" to faultFlowchartPreview, // extra 1
-        "/analisar + /rootcause + /fivewhys + /actionplan + /stepbystep + /factcheck" to faultFlowchartPreview, // item 896
-        "/risks + /riskmatrix + /dependencies" to faultFlowchartPreview, // item 902
-        "/researchplan + /journalist + /evidencecheck" to faultFlowchartPreview, // item 906
-        "/journey + /pipeline + /workflow" to faultFlowchartPreview, // item 919
-        "/audit + /auditoriaprofunda" to faultFlowchartPreview, // extra 56
         // Comandos individuais
         "/flowchart" to faultFlowchartPreview,
-        "/diagram" to faultFlowchartPreview,
-        "/schematic" to faultFlowchartPreview,
-        "/process" to faultFlowchartPreview,
-        "/mindmap" to faultFlowchartPreview,
-        "/conceptmap" to faultFlowchartPreview,
-        "/map" to faultFlowchartPreview,
-        "/network" to faultFlowchartPreview,
-        "/ecosystem" to faultFlowchartPreview,
-        "/journey" to faultFlowchartPreview,
-        "/workflow" to faultFlowchartPreview,
-        "/pipeline" to faultFlowchartPreview,
         "/decisiontree" to faultFlowchartPreview,
-        "/rootcause" to faultFlowchartPreview,
-        "/fivewhys" to faultFlowchartPreview,
-        "/riskmatrix" to faultFlowchartPreview,
-        "/dependencies" to faultFlowchartPreview,
-        "/pareto" to faultFlowchartPreview,
-        "/cycle" to faultFlowchartPreview,
-        "/sourcemap" to faultFlowchartPreview,
-        "/activesmap" to faultFlowchartPreview,
-        "/shotsetup" to faultFlowchartPreview,
-        "/lightingdiagram" to faultFlowchartPreview,
-        "/floorplan" to faultFlowchartPreview,
-        "/visualize" to faultFlowchartPreview,
-        "/audit" to faultFlowchartPreview,
-        "/auditoriaprofunda" to faultFlowchartPreview,
-        "/lean" to faultFlowchartPreview,
-        "/automation" to faultFlowchartPreview,
-        "/automationplan" to faultFlowchartPreview,
 
-        // === INFOGRÁFICO COMPARATIVO, ROADMAP, TABELAS, MATRIZES E DADOS ===
-        // Combos
+        // === INFOGRÁFICO COMPARATIVO E LINHA DO TEMPO (9 itens) ===
+        // Combo
         "/comparison + /versus + /thenvsnow + /evolution + /timeline + /scale + /microscopic + /macroscopic" to comparisonInfographicPreview, // item 898
-        "/cheatsheet + /sketchnote + /keypoints" to comparisonInfographicPreview, // item 907
-        "/expert + /summarize + /table + /diagram" to comparisonInfographicPreview, // item 881
-        "/dataanalysis + /spreadsheet + /chart + /insights + /matrixcompare" to comparisonInfographicPreview, // item 921
-        "/dataanalysis + /spreadsheet + /chart + /insights" to comparisonInfographicPreview, // extra 20
-        "/brainstorm + /compareideas + /proscons + /bestoption" to comparisonInfographicPreview, // item 890
-        "/roadmap + /prioritize + /actionplan + /risks" to comparisonInfographicPreview, // item 891
-        "/decisionmatrix + /assumptions + /validate" to comparisonInfographicPreview, // item 904
-        "/kanbanflow + /lean + /productivity" to comparisonInfographicPreview, // item 908
-        "/kpi + /metrics + /strategy" to comparisonInfographicPreview, // item 918
-        "/businessmodel + /budget + /proposal" to comparisonInfographicPreview, // item 917
-        "/businessmodel + /budget + /proposal + /decisionmatrix" to comparisonInfographicPreview, // item 920
         // Comandos individuais
         "/infographic" to comparisonInfographicPreview,
         "/comparison" to comparisonInfographicPreview,
@@ -180,52 +105,15 @@ object ComboVisualPreviews {
         "/evolution" to comparisonInfographicPreview,
         "/timeline" to comparisonInfographicPreview,
         "/timelineboard" to comparisonInfographicPreview,
-        "/roadmap" to comparisonInfographicPreview,
-        "/scale" to comparisonInfographicPreview,
-        "/cheatsheet" to comparisonInfographicPreview,
-        "/table" to comparisonInfographicPreview,
-        "/spectable" to comparisonInfographicPreview,
-        "/sizechart" to comparisonInfographicPreview,
-        "/resultchart" to comparisonInfographicPreview,
-        "/chart" to comparisonInfographicPreview,
-        "/dashboard" to comparisonInfographicPreview,
-        "/dashboardanalysis" to comparisonInfographicPreview,
-        "/dataanalysis" to comparisonInfographicPreview,
-        "/spreadsheet" to comparisonInfographicPreview,
-        "/decisionmatrix" to comparisonInfographicPreview,
-        "/matrixcompare" to comparisonInfographicPreview,
-        "/swot" to comparisonInfographicPreview,
-        "/heatmap" to comparisonInfographicPreview,
-        "/metrics" to comparisonInfographicPreview,
-        "/kpi" to comparisonInfographicPreview,
-        "/kanbanflow" to comparisonInfographicPreview,
-        "/kanban" to comparisonInfographicPreview,
-        "/prioritize" to comparisonInfographicPreview,
-        "/proscons" to comparisonInfographicPreview,
-        "/compareideas" to comparisonInfographicPreview,
 
-        // === DESENHO TÉCNICO A TRAÇO, ESBOÇOS, WIREFRAME E STORYBOARD ===
-        // Combos
+        // === DESENHO TÉCNICO A TRAÇO / HACHURA (5 itens) ===
+        // Combo
         "/pencilsketch + /inkdrawing + /crosshatching" to manualLineArtPreview, // item 916
-        "/storyboard + /wireframe + /stickynotes" to manualLineArtPreview, // item 914
         // Comandos individuais
         "/pencilsketch" to manualLineArtPreview,
         "/inkdrawing" to manualLineArtPreview,
         "/crosshatching" to manualLineArtPreview,
         "/patentdrawing" to manualLineArtPreview,
-        "/isometric" to manualLineArtPreview,
-        "/isometricroom" to manualLineArtPreview,
-        "/wireframe" to manualLineArtPreview,
-        "/storyboard" to manualLineArtPreview,
-        "/storyboardpro" to manualLineArtPreview,
-        "/brandshootstoryboard" to manualLineArtPreview,
-        "/cinematicsketch" to manualLineArtPreview,
-        "/sketchnote" to manualLineArtPreview,
-        "/handwritten" to manualLineArtPreview,
-        "/stickynotes" to manualLineArtPreview,
-        "/napkinsketch" to manualLineArtPreview,
-        "/whiteboard" to manualLineArtPreview,
-        "/architecture" to manualLineArtPreview,
     )
 
     fun forRecord(record: CommandRecord): ComboVisualPreview? {

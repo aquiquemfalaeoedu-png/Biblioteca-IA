@@ -875,6 +875,212 @@ textarea.field { resize: vertical; line-height: 1.45; }
   display: none;
 }
 
+
+/* SHEET 2 COLUNAS: ORGANIZAR E FILTRAR (igual ao app Android atual) */
+#cat-sheet-fundo {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 10, 28, 0.58);
+  z-index: 44;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+#cat-sheet {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 90dvh;
+  z-index: 45;
+  background: var(--drawer-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -16px 48px rgba(2, 10, 28, 0.55);
+  color: #FFFFFF;
+  flex-direction: column;
+  overflow: hidden;
+}
+#cat-sheet-fundo.aberto { display: block; }
+#cat-sheet.aberto { display: flex; }
+.sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  margin: 10px auto 6px;
+  flex-shrink: 0;
+}
+.sheet-inner {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 10px;
+  flex-shrink: 0;
+}
+.sheet-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.sheet-reset {
+  background: transparent;
+  border: 0;
+  color: #DCEBFF;
+  font-size: 13.5px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+.sheet-reset:active { background: rgba(255, 255, 255, 0.14); }
+.sheet-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+  margin: 0 0 12px;
+  flex-shrink: 0;
+}
+.sheet-scroll {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 10px;
+}
+.sheet-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.sheet-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.cat-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 62px;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.11));
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(3, 18, 52, 0.18);
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+html.escuro .cat-tile {
+  border-color: rgba(143, 224, 255, 0.22);
+  background: linear-gradient(155deg, rgba(32, 56, 80, 0.88), rgba(20, 38, 56, 0.88));
+}
+.cat-tile:active { transform: scale(0.985); }
+.cat-tile.ativo {
+  border: 1.5px solid #FFFFFF;
+  background: linear-gradient(135deg, #2B88F0, #1659C8);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.cat-tile-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: rgba(6, 36, 94, 0.28);
+}
+.cat-tile.ativo .cat-tile-icon {
+  background: rgba(255, 255, 255, 0.24);
+}
+.cat-tile-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cat-tile-name {
+  font-size: 12.6px;
+  font-weight: 800;
+  line-height: 1.18;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cat-tile-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(232, 244, 255, 0.90);
+}
+.sub-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+.sub-pill {
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(7, 40, 102, 0.42);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sub-pill.ativo {
+  background: var(--btn-primary);
+  color: var(--btn-primary-text);
+  border-color: var(--btn-primary);
+}
+.sub-pill span.n { opacity: 0.85; font-size: 11px; }
+.sheet-foot {
+  padding-top: 12px;
+  flex-shrink: 0;
+}
+.sheet-apply {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: linear-gradient(180deg, rgba(6, 36, 94, 0.72), rgba(4, 26, 72, 0.92));
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+html.escuro .sheet-apply {
+  background: linear-gradient(135deg, #0EA5E9, #0284C7);
+  border-color: rgba(143, 224, 255, 0.45);
+}
+
 @media (max-width: 360px) {
   .chip { font-size: 10.8px; padding: 0 3px; }
 }
@@ -928,11 +1134,36 @@ textarea.field { resize: vertical; line-height: 1.45; }
     <button type="button" class="icon-btn" id="btn-fechar-menu" aria-label="Fechar menu">✕</button>
   </div>
   <div id="menu-acoes"></div>
-  <div class="menu-sec-label">Categorias</div>
-  <div id="menu-categorias"></div>
   <div class="menu-sec-label">Dados e ajustes</div>
   <div id="menu-extras"></div>
 </nav>
+
+<div id="cat-sheet-fundo"></div>
+<section id="cat-sheet" role="dialog" aria-modal="true" aria-labelledby="cat-sheet-titulo">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="cat-sheet-titulo">Organizar e Filtrar</h2>
+      <button type="button" class="sheet-reset" id="btn-sheet-limpar">Limpar tudo</button>
+    </div>
+    <div class="sheet-divider"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-label-row">
+        <span class="sheet-label">Categoria</span>
+        <button type="button" class="sheet-reset" id="btn-sheet-todas-cats" hidden style="min-height:36px;font-size:12.5px;">Todas as categorias</button>
+      </div>
+      <div class="cat-grid" id="sheet-cat-grid"></div>
+      <div id="sheet-sub-wrap" hidden>
+        <div class="sheet-divider" style="margin:14px 0 10px;"></div>
+        <div class="sheet-label-row"><span class="sheet-label">Subcategoria</span></div>
+        <div class="sub-wrap" id="sheet-sub-list"></div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button type="button" class="sheet-apply" id="btn-sheet-aplicar">Ver 0 resultados</button>
+    </div>
+  </div>
+</section>
 
 <dialog id="form-dlg" aria-labelledby="form-titulo">
   <form id="form-el" novalidate>
@@ -1041,7 +1272,7 @@ const PREVIEW_META = {
     kind: "Desenho a traço / Manual"
   }
 };
-const PREVIEW_CATALOG = {"/manualtecnico + /stepbystep + /anatomy + /explodedview":"exploded","/manual + /stepbystep + /anatomy + /explodedview":"exploded","/explodedview + /anatomy + /layers":"exploded","/expert + /stepbystep + /checklist + /mistakes":"exploded","/sop + /checklist + /manual":"exploded","/mistakes + /dosanddonts + /bestpractice":"exploded","/explodedview":"exploded","/teardown":"exploded","/partsdiagram":"exploded","/construction":"exploded","/materialcallout":"exploded","/annotated":"exploded","/manual":"exploded","/manualservico":"exploded","/manualtecnico":"exploded","/sop":"exploded","/playbook":"exploded","/desmontagem":"exploded","/blueprint":"exploded","/orthographic":"exploded","/dimensioned":"exploded","/footweartechpack":"exploded","/stepbystep":"exploded","/checklist":"exploded","/mistakes":"exploded","/dosanddonts":"exploded","/bestpractice":"exploded","/workshopscene":"exploded","/levitationrig":"exploded","/xray + /inside + /cutaway + /anatomy + /layers + /cycle":"xray","/expert + /research + /sources + /factcheck + /anatomy + /explodedview + /xray + /crosssection + /stepbystep + /checklist":"xray","/xray":"xray","/cutaway":"xray","/crosssection":"xray","/ghostedview":"xray","/skeletalview":"xray","/anatomy":"xray","/3danatomy":"xray","/inside":"xray","/layers":"xray","/layerview":"xray","/layercut":"xray","/microscopic":"xray","/macroscopic":"xray","/rootcause + /flowchart + /schematic":"flowchart","/expert + /rootcause + /fivewhys + /actionplan + /factcheck":"flowchart","/expert + /rootcause + /fivewhys + /actionplan":"flowchart","/analisar + /rootcause + /fivewhys + /actionplan + /stepbystep + /factcheck":"flowchart","/risks + /riskmatrix + /dependencies":"flowchart","/researchplan + /journalist + /evidencecheck":"flowchart","/journey + /pipeline + /workflow":"flowchart","/audit + /auditoriaprofunda":"flowchart","/flowchart":"flowchart","/diagram":"flowchart","/schematic":"flowchart","/process":"flowchart","/mindmap":"flowchart","/conceptmap":"flowchart","/map":"flowchart","/network":"flowchart","/ecosystem":"flowchart","/journey":"flowchart","/workflow":"flowchart","/pipeline":"flowchart","/decisiontree":"flowchart","/rootcause":"flowchart","/fivewhys":"flowchart","/riskmatrix":"flowchart","/dependencies":"flowchart","/pareto":"flowchart","/cycle":"flowchart","/sourcemap":"flowchart","/activesmap":"flowchart","/shotsetup":"flowchart","/lightingdiagram":"flowchart","/floorplan":"flowchart","/visualize":"flowchart","/audit":"flowchart","/auditoriaprofunda":"flowchart","/lean":"flowchart","/automation":"flowchart","/automationplan":"flowchart","/comparison + /versus + /thenvsnow + /evolution + /timeline + /scale + /microscopic + /macroscopic":"comparison","/cheatsheet + /sketchnote + /keypoints":"comparison","/expert + /summarize + /table + /diagram":"comparison","/dataanalysis + /spreadsheet + /chart + /insights + /matrixcompare":"comparison","/dataanalysis + /spreadsheet + /chart + /insights":"comparison","/brainstorm + /compareideas + /proscons + /bestoption":"comparison","/roadmap + /prioritize + /actionplan + /risks":"comparison","/decisionmatrix + /assumptions + /validate":"comparison","/kanbanflow + /lean + /productivity":"comparison","/kpi + /metrics + /strategy":"comparison","/businessmodel + /budget + /proposal":"comparison","/businessmodel + /budget + /proposal + /decisionmatrix":"comparison","/infographic":"comparison","/comparison":"comparison","/versus":"comparison","/thenvsnow":"comparison","/beforeafter":"comparison","/evolution":"comparison","/timeline":"comparison","/timelineboard":"comparison","/roadmap":"comparison","/scale":"comparison","/cheatsheet":"comparison","/table":"comparison","/spectable":"comparison","/sizechart":"comparison","/resultchart":"comparison","/chart":"comparison","/dashboard":"comparison","/dashboardanalysis":"comparison","/dataanalysis":"comparison","/spreadsheet":"comparison","/decisionmatrix":"comparison","/matrixcompare":"comparison","/swot":"comparison","/heatmap":"comparison","/metrics":"comparison","/kpi":"comparison","/kanbanflow":"comparison","/kanban":"comparison","/prioritize":"comparison","/proscons":"comparison","/compareideas":"comparison","/pencilsketch + /inkdrawing + /crosshatching":"sketch","/storyboard + /wireframe + /stickynotes":"sketch","/pencilsketch":"sketch","/inkdrawing":"sketch","/crosshatching":"sketch","/patentdrawing":"sketch","/isometric":"sketch","/isometricroom":"sketch","/wireframe":"sketch","/storyboard":"sketch","/storyboardpro":"sketch","/brandshootstoryboard":"sketch","/cinematicsketch":"sketch","/sketchnote":"sketch","/handwritten":"sketch","/stickynotes":"sketch","/napkinsketch":"sketch","/whiteboard":"sketch","/architecture":"sketch"};
+const PREVIEW_CATALOG = {"/manualtecnico + /stepbystep + /anatomy + /explodedview": "exploded", "/manual + /stepbystep + /anatomy + /explodedview": "exploded", "/explodedview + /anatomy + /layers": "exploded", "/explodedview": "exploded", "/teardown": "exploded", "/partsdiagram": "exploded", "/xray + /inside + /cutaway + /anatomy + /layers + /cycle": "xray", "/expert + /research + /sources + /factcheck + /anatomy + /explodedview + /xray + /crosssection + /stepbystep + /checklist": "xray", "/xray": "xray", "/cutaway": "xray", "/crosssection": "xray", "/ghostedview": "xray", "/inside": "xray", "/layercut": "xray", "/rootcause + /flowchart + /schematic": "flowchart", "/flowchart": "flowchart", "/decisiontree": "flowchart", "/comparison + /versus + /thenvsnow + /evolution + /timeline + /scale + /microscopic + /macroscopic": "comparison", "/infographic": "comparison", "/comparison": "comparison", "/versus": "comparison", "/thenvsnow": "comparison", "/beforeafter": "comparison", "/evolution": "comparison", "/timeline": "comparison", "/timelineboard": "comparison", "/pencilsketch + /inkdrawing + /crosshatching": "sketch", "/pencilsketch": "sketch", "/inkdrawing": "sketch", "/crosshatching": "sketch", "/patentdrawing": "sketch"};
 const getPreview = cmd => {
   const kind = PREVIEW_CATALOG[String(cmd || "").trim().toLowerCase()];
   if (!kind || !PREVIEW_IMAGES[kind]) return null;
@@ -1111,7 +1342,7 @@ ITENS.forEach(x => {
   if (x.rev && x.rev.passos) { x.passos = x.rev.passos; x.uso = x.rev.uso; }
 });
 
-const chaveCombo = c => c.cmds.join(" + ") + (c.variante ? " #" + c.variante : "");
+const chaveCombo = c => c.cmds.join(" + ");
 const meusCmds = () => lerJSON("bia-meus", []).filter(m => m && m.cmd && m.desc);
 const meusCombos = () => lerJSON("bia-meus-combos", []).filter(m => m && m.cmd && m.desc);
 const prompts = () => lerJSON("bia-prompts", []).filter(p => p && typeof p.titulo === "string" && typeof p.texto === "string");
@@ -1541,6 +1772,9 @@ function renderMenu() {
     <button type="button" class="menu-item${estado.tab === "prompts" ? " ativo" : ""}" data-m-tab="prompts">
       <span>📝 Meus prompts</span><span class="n">${promptCount}</span>
     </button>
+    <button type="button" class="menu-item" data-m-act="open-cats">
+      <span>🗂️ Categorias (2 colunas)</span><span class="n">${CATS.length}</span>
+    </button>
     <button type="button" class="menu-item" data-m-act="new-cmd">
       <span>➕ Novo comando / combo</span>
     </button>
@@ -1549,25 +1783,7 @@ function renderMenu() {
     </button>
   `;
 
-  const contCat = {};
-  const subsPorCat = {};
-  TODOS.forEach(x => {
-    contCat[x.cat] = (contCat[x.cat] || 0) + 1;
-    if (!subsPorCat[x.cat]) subsPorCat[x.cat] = new Map();
-    if (x.sub) subsPorCat[x.cat].set(x.sub, (subsPorCat[x.cat].get(x.sub) || 0) + 1);
-  });
-  $("menu-categorias").innerHTML = CATS.slice().sort((a, b) => a.n.localeCompare(b.n, "pt-BR")).map(c => {
-    const total = contCat[c.k] || 0;
-    if (!total && c.k === "meus") return "";
-    const subs = [...(subsPorCat[c.k] || new Map()).entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
-    return `<button type="button" class="menu-item${estado.cat === c.k && !estado.sub ? " ativo" : ""}" data-m-cat="${c.k}">
-      <span>${c.e} ${esc(c.n)}</span><span class="n">${total} ▾</span>
-    </button>
-    <div class="subs${estado.cat === c.k ? " aberto" : ""}" id="msub-${c.k}">
-      <button type="button" class="sub-item${estado.cat === c.k && !estado.sub ? " ativo" : ""}" data-m-sub="" data-m-pcat="${c.k}"><span>Tudo da categoria</span><span class="n">${total}</span></button>
-      ${subs.map(([s, n]) => `<button type="button" class="sub-item${estado.cat === c.k && estado.sub === s ? " ativo" : ""}" data-m-sub="${esc(s)}" data-m-pcat="${c.k}"><span>${esc(s)}</span><span class="n">${n}</span></button>`).join("")}
-    </div>`;
-  }).join("");
+
 
   $("menu-extras").innerHTML = `
     ${deferredInstallPrompt ? `<button type="button" class="menu-item" data-m-act="instalar"><span>📲 Instalar app (PWA)</span></button>` : ""}
@@ -1587,9 +1803,66 @@ function renderMenu() {
 }
 
 function abrirMenu(abrir) {
-  if (abrir) renderMenu();
+  if (abrir) {
+    abrirCatSheet(false);
+    renderMenu();
+  }
   $("menu").classList.toggle("aberto", abrir);
   $("menu-fundo").classList.toggle("aberto", abrir);
+}
+
+/* ==================== SHEET 2 COLUNAS: ORGANIZAR E FILTRAR ==================== */
+function renderCatSheet() {
+  const contCat = {};
+  const subsPorCat = {};
+  TODOS.forEach(x => {
+    contCat[x.cat] = (contCat[x.cat] || 0) + 1;
+    if (!subsPorCat[x.cat]) subsPorCat[x.cat] = new Map();
+    if (x.sub) subsPorCat[x.cat].set(x.sub, (subsPorCat[x.cat].get(x.sub) || 0) + 1);
+  });
+
+  $("sheet-cat-grid").innerHTML = CATS.map(c => {
+    const total = contCat[c.k] || 0;
+    if (!total && c.k === "meus") return "";
+    const ativo = estado.cat === c.k;
+    return `<button type="button" class="cat-tile${ativo ? " ativo" : ""}" data-s-cat="${c.k}" aria-pressed="${ativo}">
+      <span class="cat-tile-icon" aria-hidden="true">${c.e}</span>
+      <span class="cat-tile-body">
+        <span class="cat-tile-name">${esc(c.n)}</span>
+        <span class="cat-tile-count">${total} ${total === 1 ? "comando" : "comandos"}</span>
+      </span>
+    </button>`;
+  }).join("");
+
+  $("btn-sheet-todas-cats").hidden = !estado.cat;
+
+  const subWrap = $("sheet-sub-wrap");
+  if (estado.cat) {
+    const subs = [...(subsPorCat[estado.cat] || new Map()).entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+    if (subs.length > 1) {
+      subWrap.hidden = false;
+      $("sheet-sub-list").innerHTML =
+        `<button type="button" class="sub-pill${!estado.sub ? " ativo" : ""}" data-s-sub="">Tudo</button>` +
+        subs.map(([s, n]) => `<button type="button" class="sub-pill${estado.sub === s ? " ativo" : ""}" data-s-sub="${esc(s)}"><span>${esc(s)}</span><span class="n">${n}</span></button>`).join("");
+    } else {
+      subWrap.hidden = true;
+    }
+  } else {
+    subWrap.hidden = true;
+  }
+
+  const count = filtrar().length;
+  $("btn-sheet-aplicar").textContent = `Ver ${count} ${count === 1 ? "resultado" : "resultados"}`;
+}
+
+function abrirCatSheet(abrir) {
+  if (abrir) {
+    $("menu").classList.remove("aberto");
+    $("menu-fundo").classList.remove("aberto");
+    renderCatSheet();
+  }
+  $("cat-sheet").classList.toggle("aberto", abrir);
+  $("cat-sheet-fundo").classList.toggle("aberto", abrir);
 }
 
 /* ==================== FORMULÁRIO PADRÃO (COMANDO / COMBO / PROMPT) ==================== */
@@ -1809,7 +2082,7 @@ $("btn-tema").onclick = () => {
 $("tab-todos").onclick = () => { estado.tab = "todos"; estado.cat = ""; estado.sub = ""; estado.limit = 40; renderizar(); window.scrollTo(0, 0); };
 $("tab-fav").onclick = () => { estado.tab = estado.tab === "fav" ? "todos" : "fav"; estado.limit = 40; renderizar(); window.scrollTo(0, 0); };
 $("tab-combos").onclick = () => { estado.tab = estado.tab === "combos" ? "todos" : "combos"; estado.limit = 40; renderizar(); window.scrollTo(0, 0); };
-$("tab-cats").onclick = () => abrirMenu(true);
+$("tab-cats").onclick = () => abrirCatSheet(true);
 
 let searchTimer = null;
 $("busca").addEventListener("input", e => {
@@ -1849,24 +2122,11 @@ $("menu").addEventListener("click", e => {
     estado.tab = tabBtn.dataset.mTab; estado.cat = ""; estado.sub = ""; estado.limit = 40;
     abrirMenu(false); renderizar(); window.scrollTo(0, 0); return;
   }
-  const catBtn = e.target.closest("[data-m-cat]");
-  if (catBtn) {
-    const box = $("msub-" + catBtn.dataset.mCat);
-    if (box) box.classList.toggle("aberto");
-    return;
-  }
-  const subBtn = e.target.closest("[data-m-sub]");
-  if (subBtn) {
-    estado.tab = "todos";
-    estado.cat = subBtn.dataset.mPcat;
-    estado.sub = subBtn.dataset.mSub;
-    estado.limit = 40;
-    abrirMenu(false); renderizar(); window.scrollTo(0, 0); return;
-  }
   const actBtn = e.target.closest("[data-m-act]");
   if (!actBtn) return;
   const act = actBtn.dataset.mAct;
-  if (act === "new-cmd") { abrirMenu(false); abrirEditor("command"); }
+  if (act === "open-cats") { abrirCatSheet(true); }
+  else if (act === "new-cmd") { abrirMenu(false); abrirEditor("command"); }
   else if (act === "new-prompt") { abrirMenu(false); abrirEditor("prompt"); }
   else if (act === "agrupar") {
     estado.agrupar = !estado.agrupar;
@@ -2013,8 +2273,37 @@ addEventListener("scroll", () => {
 }, { passive: true });
 btnTopo.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
+$("cat-sheet-fundo").onclick = () => abrirCatSheet(false);
+$("btn-sheet-aplicar").onclick = () => abrirCatSheet(false);
+$("btn-sheet-limpar").onclick = () => {
+  estado.tab = "todos"; estado.cat = ""; estado.sub = ""; estado.q = ""; $("busca").value = ""; estado.limit = 40;
+  renderizar(); renderCatSheet(); window.scrollTo(0, 0);
+};
+$("btn-sheet-todas-cats").onclick = () => {
+  estado.cat = ""; estado.sub = ""; estado.limit = 40;
+  renderizar(); renderCatSheet();
+};
+$("cat-sheet").addEventListener("click", e => {
+  const tile = e.target.closest("[data-s-cat]");
+  if (tile) {
+    const k = tile.dataset.sCat;
+    estado.tab = "todos";
+    if (estado.cat === k) { estado.cat = ""; estado.sub = ""; }
+    else { estado.cat = k; estado.sub = ""; }
+    estado.limit = 40;
+    renderizar(); renderCatSheet(); window.scrollTo(0, 0);
+    return;
+  }
+  const pill = e.target.closest("[data-s-sub]");
+  if (pill) {
+    estado.sub = pill.dataset.sSub;
+    estado.limit = 40;
+    renderizar(); renderCatSheet(); window.scrollTo(0, 0);
+  }
+});
+
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") abrirMenu(false);
+  if (e.key === "Escape") { abrirMenu(false); abrirCatSheet(false); }
 });
 
 /* ==================== SUPORTE PWA ==================== */
