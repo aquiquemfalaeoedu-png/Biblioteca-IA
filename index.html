@@ -134,6 +134,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background: var(--header-bg);
   border-bottom: 1px solid var(--card-border);
   padding: 8px 10px;
+  transition: transform 0.22s ease;
+  will-change: transform;
+}
+#topo.escondido {
+  transform: translateY(-105%);
 }
 .hdr-inner {
   max-width: 680px;
@@ -286,19 +291,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   text-decoration: underline;
 }
 
-/* CARDS DE COMANDO — BORDA 1PX + BORDA ESQUERDA 4PX */
+/* CARDS DE COMANDO — META FORA, DESCRIÇÃO EM DESTAQUE, C/P QUADRADOS */
+.card-group {
+  margin: 0 0 11px;
+}
+.card-meta-out {
+  font-size: calc(11px * var(--txt-scale));
+  font-weight: 400;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+  padding: 0 6px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .card {
   position: relative;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-left: 4px solid var(--accent-border);
   border-radius: 12px;
-  padding: 10px 11px 9px 12px;
-  margin: 0 0 8px;
+  padding: 10px 11px 6px 13px;
+  margin: 0;
   box-shadow: var(--shadow);
 }
 .card.expanded {
-  border-color: var(--accent-border);
+  border: 1.5px solid var(--accent-border);
+  border-left: 4px solid var(--accent-border);
+  padding: 14px 15px 16px 16px;
 }
 .card-top {
   display: flex;
@@ -318,50 +338,46 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
-  border-radius: 7px;
-  padding: 3px 8px;
+  border-radius: 6px;
+  padding: 2px 7px;
   color: var(--pill-text);
   font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: calc(13px * var(--txt-scale));
-  font-weight: 800;
+  font-size: calc(11.8px * var(--txt-scale));
+  font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
   max-width: 100%;
 }
 .cmd-emoji {
   font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
-  font-size: 0.98em;
+  font-size: 0.96em;
   line-height: 1;
 }
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10.2px;
+  font-size: 9.8px;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--btn-sec-bg);
   border: 1px solid var(--btn-sec-border);
   color: var(--btn-sec-text);
-  line-height: 1.25;
+  line-height: 1.2;
   white-space: nowrap;
 }
-.badge.img {
-  background: var(--img-badge-bg);
-  border-color: transparent;
-  color: var(--img-badge-text);
-}
+.badge.img,
 .badge.meu {
   background: var(--img-badge-bg);
   border-color: transparent;
   color: var(--img-badge-text);
 }
 
-/* ESTRELA DE FAVORITO LIMPA (SEM CAIXA / SEM BORDA) */
+/* ESTRELA DE FAVORITO LIMPA (CANTO SUPERIOR DIREITO) */
 .btn-fav {
   width: 30px;
   height: 30px;
@@ -377,43 +393,68 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   flex: 0 0 30px;
   border-radius: 50%;
 }
-.btn-fav.ativo {
-  color: var(--star-active);
-}
-.btn-fav:active {
-  transform: scale(0.92);
-}
+.btn-fav.ativo { color: var(--star-active); }
+.btn-fav:active { transform: scale(0.92); }
 
+/* DESCRIÇÃO COM DESTAQUE PRINCIPAL */
 .desc {
   margin: 6px 0 8px;
-  font-size: calc(13.8px * var(--txt-scale));
+  font-size: calc(15.2px * var(--txt-scale));
   line-height: 1.42;
-  color: var(--text-secondary);
-  font-weight: 500;
+  color: var(--text-primary);
+  font-weight: 600;
 }
+
+/* BASE: DETALHES À ESQUERDA, QUADRADOS C/P À DIREITA */
 .acoes-linha {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  min-height: 32px;
 }
-.acoes-esq {
+.acoes-dir {
   display: flex;
   gap: 6px;
-  flex-wrap: wrap;
   align-items: center;
 }
-.meta-inline {
-  font-size: 11.4px;
+.btn-toggle {
+  padding: 5px 4px;
+  border: 0;
+  background: transparent;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: calc(100% - 86px);
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.btn-sq {
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  padding: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.btn-sq-c {
+  border: 1px solid var(--btn-sec-border);
+  background: var(--btn-sec-bg);
+  color: var(--btn-sec-text);
+}
+.btn-sq-p {
+  border: 1px solid var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
-/* BOTÕES COMPACTOS */
+/* BOTÕES COMPACTOS / PEQUENOS NO RODAPÉ DO PROMPT */
 .btn-copiar, .btn-sec {
   padding: 5px 10px;
   font-size: 0.73rem;
@@ -435,48 +476,37 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background: var(--btn-sec-bg);
   color: var(--btn-sec-text);
 }
-.btn-copiar.copiado, .btn-sec.copiado {
-  background: var(--success) !important;
-  border-color: var(--success) !important;
+.btn-mini {
+  padding: 3px 8px;
+  font-size: 0.67rem;
+  line-height: 1.25;
+  border-radius: 6px;
+}
+.btn-copiar.copiado, .btn-sec.copiado, .btn-sq.copiado {
+  background: #15803D !important;
+  border-color: #15803D !important;
   color: #F8FAFC !important;
 }
-.btn-toggle {
-  padding: 4px 6px;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.74rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-left: auto;
-}
 
-/* DETALHES EXPANDIDOS */
+/* DETALHES EXPANDIDOS — LIMPO, SEM CAIXAS INTERNAS, APENAS DIVISÓRIAS SUTIS */
 .detalhe {
-  margin-top: 9px;
-  padding-top: 9px;
-  border-top: 1px solid var(--card-border);
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   cursor: pointer;
 }
-.section-box {
-  background: var(--sub-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 10px;
-  padding: 9px 10px;
-  color: var(--text-primary);
+.detail-sec {
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
 }
 .section-label {
-  font-size: 10.5px;
+  font-size: 10.2px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -488,12 +518,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 7px;
+  margin-bottom: 9px;
   flex-wrap: wrap;
 }
 .detail-tab {
-  padding: 4px 10px;
-  font-size: 0.73rem;
+  padding: 4px 9px;
+  font-size: 0.71rem;
   font-weight: 700;
   border-radius: 7px;
   border: 1px solid var(--btn-sec-border);
@@ -510,14 +540,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .exemplo-txt, .prompt-box {
   margin: 0;
   font-size: calc(13px * var(--txt-scale));
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-primary);
   user-select: text;
 }
 .prompt-box {
-  max-height: 220px;
+  max-height: 240px;
   overflow: auto;
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: calc(12.4px * var(--txt-scale));
@@ -533,20 +563,20 @@ mark.var-hl {
   margin: 0;
   padding-left: 18px;
   font-size: calc(13px * var(--txt-scale));
-  line-height: 1.48;
+  line-height: 1.52;
   color: var(--text-secondary);
 }
-.como li { margin-bottom: 3px; }
+.como li { margin-bottom: 4px; }
 
 /* PRÉVIA VISUAL DO RESULTADO ESPERADO */
 .preview-img-wrap {
   position: relative;
-  border-radius: 8px;
+  border-radius: 9px;
   overflow: hidden;
   background: var(--input-bg);
   border: 1px solid var(--card-border);
   cursor: zoom-in;
-  margin-bottom: 7px;
+  margin-bottom: 8px;
 }
 .preview-img-wrap img {
   display: block;
@@ -568,15 +598,16 @@ mark.var-hl {
   padding: 3px 8px;
 }
 .preview-caption {
-  margin: 0 0 7px;
-  font-size: 12px;
-  line-height: 1.4;
+  margin: 0 0 8px;
+  font-size: 12.2px;
+  line-height: 1.42;
   color: var(--text-secondary);
 }
 .preview-actions {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .tema-input, .nota-input {
@@ -586,11 +617,11 @@ mark.var-hl {
   border: 1px solid var(--card-border);
   background: var(--input-bg);
   color: var(--text-primary);
-  padding: 6px 9px;
+  padding: 6px 10px;
   font-size: 13px;
 }
 .tema-input::placeholder, .nota-input::placeholder { color: var(--text-muted); }
-textarea.nota-input { min-height: 58px; resize: vertical; }
+textarea.nota-input { min-height: 60px; resize: vertical; }
 
 .mini-chips {
   display: flex;
@@ -598,19 +629,19 @@ textarea.nota-input { min-height: 58px; resize: vertical; }
   gap: 5px;
 }
 button.sim {
-  border-radius: 7px;
+  border-radius: 6px;
   border: 1px solid var(--pill-border);
   background: var(--pill-bg);
   color: var(--pill-text);
-  padding: 3px 8px;
-  font-size: 11.2px;
+  padding: 2px 7px;
+  font-size: 10.8px;
   font-weight: 700;
 }
 .collapse-hint {
   text-align: center;
   font-size: 10.5px;
   color: var(--text-muted);
-  padding-top: 1px;
+  padding-top: 2px;
 }
 
 .vazio {
@@ -1512,10 +1543,16 @@ async function copiarTexto(texto, btn) {
     ta.remove();
   }
   if (btn) {
-    const old = btn.textContent;
-    btn.textContent = ok ? "Copiado!" : "Falhou";
-    btn.classList.add("copiado");
-    setTimeout(() => { btn.textContent = old; btn.classList.remove("copiado"); }, 1300);
+    const old = btn.dataset.origLabel || btn.textContent;
+    btn.dataset.origLabel = old;
+    const isSq = btn.classList.contains("btn-sq");
+    btn.textContent = ok ? (isSq ? "✓" : "✓ Copiado") : "!";
+    if (ok) btn.classList.add("copiado");
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.textContent = old;
+      btn.classList.remove("copiado");
+    }, 1000);
   }
   toast(ok ? "Copiado com sucesso!" : "Selecione o texto para copiar.");
   return ok;
@@ -1619,40 +1656,44 @@ function cardHTML(x, fSet) {
   const exp = estado.expandedId === idStr;
 
   if (x.isPrompt) {
-    return `<article class="card${exp ? " expanded" : ""}" data-card-id="${esc(idStr)}">
-      <div class="card-top">
-        <div class="cmd-wrap">
-          <span class="pill"><span class="cmd-emoji">📝</span><span>${esc(x.titulo)}</span></span>
-          <span class="badge meu">Meu prompt</span>
-          ${x.categoria ? `<span class="badge">${esc(x.categoria)}</span>` : ""}
-        </div>
-        <button type="button" class="btn-fav${x.fav ? " ativo" : ""}" data-p-fav="${esc(idStr.slice(2))}" aria-label="Favoritar prompt">${x.fav ? "★" : "☆"}</button>
-      </div>
-      ${x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ""}
-      <div class="acoes-linha">
-        ${exp ? `<span class="meta-inline">Prompt salvo</span>` : `<div class="acoes-esq"><button type="button" class="btn-copiar" data-p-copy="${esc(idStr.slice(2))}">Copiar Prompt</button></div>`}
-        <button type="button" class="btn-toggle" data-toggle-card="${esc(idStr)}">${exp ? "Ocultar ▴" : "Detalhes ▾"}</button>
-      </div>
-      ${exp ? `<div class="detalhe">
-        ${x.exemplo ? `<div class="section-box"><div class="section-label">Exemplo</div><p class="exemplo-txt">${esc(x.exemplo)}</p></div>` : ""}
-        <div class="section-box">
-          <div class="section-label">Prompt completo</div>
-          <p class="prompt-box">${esc(x.texto)}</p>
-          <div class="preview-actions" style="margin-top:8px;">
-            <button type="button" class="btn-copiar" data-p-copy="${esc(idStr.slice(2))}">Copiar Prompt</button>
-            <button type="button" class="btn-sec" data-p-edit="${esc(idStr.slice(2))}">✏️ Editar</button>
-            <button type="button" class="btn-sec" data-p-del="${esc(idStr.slice(2))}">🗑️ Excluir</button>
+    const pMeta = x.categoria ? `Meu prompt › ${x.categoria}` : "Meu prompt";
+    return `<div class="card-group">
+      <div class="card-meta-out">${esc(pMeta)}</div>
+      <article class="card${exp ? " expanded" : ""}" data-card-id="${esc(idStr)}">
+        <div class="card-top">
+          <div class="cmd-wrap">
+            <span class="pill"><span class="cmd-emoji">📝</span><span>${esc(x.titulo)}</span></span>
+            <span class="badge meu">Prompt</span>
           </div>
+          <button type="button" class="btn-fav${x.fav ? " ativo" : ""}" data-p-fav="${esc(idStr.slice(2))}" aria-label="Favoritar prompt">${x.fav ? "★" : "☆"}</button>
         </div>
-        <div class="collapse-hint">Toque no cartão para recolher</div>
-      </div>` : ""}
-    </article>`;
+        ${x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ""}
+        <div class="acoes-linha">
+          <button type="button" class="btn-toggle" data-toggle-card="${esc(idStr)}">${exp ? "Ocultar ▴" : "Detalhes ▾"}</button>
+          ${exp ? "" : `<div class="acoes-dir"><button type="button" class="btn-sq btn-sq-p" data-p-copy="${esc(idStr.slice(2))}" title="Copiar prompt completo" aria-label="Copiar prompt">P</button></div>`}
+        </div>
+        ${exp ? `<div class="detalhe">
+          ${x.exemplo ? `<div class="detail-sec"><div class="section-label">Exemplo</div><p class="exemplo-txt">${esc(x.exemplo)}</p></div>` : ""}
+          <div class="detail-sec">
+            <div class="section-label">Prompt completo</div>
+            <p class="prompt-box">${esc(x.texto)}</p>
+            <div class="preview-actions" style="margin-top:10px;">
+              <button type="button" class="btn-copiar btn-mini" data-p-copy="${esc(idStr.slice(2))}">Copiar Prompt</button>
+              <button type="button" class="btn-sec btn-mini" data-p-edit="${esc(idStr.slice(2))}">✏️ Editar</button>
+              <button type="button" class="btn-sec btn-mini" data-p-del="${esc(idStr.slice(2))}">🗑️ Excluir</button>
+            </div>
+          </div>
+          <div class="collapse-hint">Toque no cartão para recolher</div>
+        </div>` : ""}
+      </article>
+    </div>`;
   }
 
   const em = emojiForItem(x);
   const fav = fSet.has(x.cmd);
   const preview = getPreview(x.cmd);
   const catInfo = CAT[x.cat] || CAT.meus;
+  const metaText = (x.sub && x.sub.toLowerCase() !== catInfo.n.toLowerCase()) ? `${catInfo.n} › ${x.sub}` : catInfo.n;
   const savedTema = estado.temaDraft[idStr] || "";
   const highlightedPrompt = highlightPromptHTML(x, savedTema);
   const simFlat = (x.sim || []).flatMap(g => g.c || []);
@@ -1661,7 +1702,7 @@ function cardHTML(x, fSet) {
   let detailHTML = "";
   if (exp) {
     const previewBlock = preview ? `
-      <div class="section-box">
+      <div class="detail-sec">
         <div class="section-label">
           <span>Exemplo do resultado</span>
           <span>${esc(preview.kind)}</span>
@@ -1672,14 +1713,14 @@ function cardHTML(x, fSet) {
         </div>
         <p class="preview-caption">${esc(preview.caption)}</p>
         <div class="preview-actions">
-          <button type="button" class="btn-sec" data-zoom-cmd="${esc(x.cmd)}">Ampliar imagem</button>
+          <button type="button" class="btn-sec btn-mini" data-zoom-cmd="${esc(x.cmd)}">Ampliar imagem</button>
         </div>
       </div>` : "";
 
     const hasPassos = !!(x.passos && x.passos.length);
     const activeTab = (estado.detailTab[idStr] === "exemplo" || !hasPassos) ? "exemplo" : "passos";
     const tabsBlock = `
-      <div class="section-box">
+      <div class="detail-sec">
         <div class="detail-tabs" role="tablist">
           ${hasPassos ? `<button type="button" class="detail-tab${activeTab === "passos" ? " ativo" : ""}" data-dtab="passos" data-dtab-for="${esc(idStr)}" role="tab" aria-selected="${activeTab === "passos"}">Como usar</button>` : ""}
           <button type="button" class="detail-tab${activeTab === "exemplo" ? " ativo" : ""}" data-dtab="exemplo" data-dtab-for="${esc(idStr)}" role="tab" aria-selected="${activeTab === "exemplo"}">Exemplo prático</button>
@@ -1693,7 +1734,7 @@ function cardHTML(x, fSet) {
       </div>`;
 
     const simBlock = simFlat.length ? `
-      <div class="section-box">
+      <div class="detail-sec">
         <div class="section-label">Comandos relacionados</div>
         <div class="mini-chips">${simFlat.map(c => `<button type="button" class="sim" data-search-cmd="${esc(c)}">${emojiForName(c)} ${esc(c)}</button>`).join("")}</div>
       </div>` : "";
@@ -1701,51 +1742,54 @@ function cardHTML(x, fSet) {
     detailHTML = `<div class="detalhe">
       ${previewBlock}
       ${tabsBlock}
-      <div class="section-box">
+      <div class="detail-sec">
         <div class="section-label">Prompt completo</div>
         <input class="tema-input" data-tema-for="${esc(idStr)}" value="${esc(savedTema)}" placeholder="Personalizar com seu tema (opcional)..." aria-label="Seu tema">
-        <p class="prompt-box" id="pre-${esc(idStr)}" style="margin-top:8px;">${highlightedPrompt}</p>
-        <div class="preview-actions" style="margin-top:8px;">
-          <button type="button" class="btn-copiar" data-copy-prompt="${esc(idStr)}">Copiar Prompt</button>
-          <button type="button" class="btn-sec" data-copy-cmd="${esc(x.cmd)}">Só comando</button>
-          <button type="button" class="btn-sec" data-save-prompt="${esc(idStr)}">💾 Salvar</button>
+        <p class="prompt-box" id="pre-${esc(idStr)}" style="margin-top:10px;">${highlightedPrompt}</p>
+        <div class="preview-actions" style="margin-top:10px;">
+          <button type="button" class="btn-copiar btn-mini" data-copy-prompt="${esc(idStr)}">Copiar Prompt</button>
+          <button type="button" class="btn-sec btn-mini" data-copy-cmd="${esc(x.cmd)}">Só comando</button>
+          <button type="button" class="btn-sec btn-mini" data-save-prompt="${esc(idStr)}">💾 Salvar</button>
         </div>
       </div>
       ${simBlock}
-      <div class="section-box">
+      <div class="detail-sec">
         <div class="section-label">Nota pessoal</div>
         <textarea class="nota-input" data-nota-cmd="${esc(x.cmd)}" placeholder="Escreva uma anotação sobre este comando…">${esc(nt)}</textarea>
       </div>
-      ${x.meu ? `<div class="preview-actions">
-        <button type="button" class="btn-sec" data-edit-item="${esc(idStr)}">✏️ Editar</button>
-        <button type="button" class="btn-sec" data-del-item="${esc(idStr)}">🗑️ Excluir</button>
+      ${x.meu ? `<div class="detail-sec">
+        <div class="preview-actions">
+          <button type="button" class="btn-sec btn-mini" data-edit-item="${esc(idStr)}">✏️ Editar</button>
+          <button type="button" class="btn-sec btn-mini" data-del-item="${esc(idStr)}">🗑️ Excluir</button>
+        </div>
       </div>` : ""}
       <div class="collapse-hint">Toque no cartão para recolher</div>
     </div>`;
   }
 
-  return `<article class="card${exp ? " expanded" : ""}" data-card-id="${esc(idStr)}">
-    <div class="card-top">
-      <div class="cmd-wrap">
-        <span class="pill"><span class="cmd-emoji" aria-hidden="true">${em}</span><span>${esc(x.cmd)}</span></span>
-        ${preview ? `<span class="badge img">🖼️ Com imagem</span>` : ""}
-        ${x.isCombo ? `<span class="badge">Combo</span>` : ""}
-        ${x.meu ? `<span class="badge meu">Criado por mim</span>` : ""}
+  return `<div class="card-group">
+    <div class="card-meta-out">${esc(metaText)}</div>
+    <article class="card${exp ? " expanded" : ""}" data-card-id="${esc(idStr)}">
+      <div class="card-top">
+        <div class="cmd-wrap">
+          <span class="pill"><span class="cmd-emoji" aria-hidden="true">${em}</span><span>${esc(x.cmd)}</span></span>
+          ${preview ? `<span class="badge img">🖼️ Com imagem</span>` : ""}
+          ${x.isCombo ? `<span class="badge">Combo</span>` : ""}
+          ${x.meu ? `<span class="badge meu">Criado por mim</span>` : ""}
+        </div>
+        <button type="button" class="btn-fav${fav ? " ativo" : ""}" data-fav-cmd="${esc(x.cmd)}" aria-label="Favoritar ${esc(x.cmd)}" aria-pressed="${fav}">${fav ? "★" : "☆"}</button>
       </div>
-      <button type="button" class="btn-fav${fav ? " ativo" : ""}" data-fav-cmd="${esc(x.cmd)}" aria-label="Favoritar ${esc(x.cmd)}" aria-pressed="${fav}">${fav ? "★" : "☆"}</button>
-    </div>
-    <p class="desc">${esc(x.desc)}</p>
-    <div class="acoes-linha">
-      ${exp
-        ? `<span class="meta-inline">${esc(catInfo.e)} ${esc(catInfo.n)}${x.sub ? " › " + esc(x.sub) : ""}</span>`
-        : `<div class="acoes-esq">
-            <button type="button" class="btn-copiar" data-copy-prompt="${esc(idStr)}">Copiar Prompt</button>
-            <button type="button" class="btn-sec" data-copy-cmd="${esc(x.cmd)}">Só comando</button>
-          </div>`}
-      <button type="button" class="btn-toggle" data-toggle-card="${esc(idStr)}">${exp ? "Ocultar ▴" : "Detalhes ▾"}</button>
-    </div>
-    ${detailHTML}
-  </article>`;
+      <p class="desc">${esc(x.desc)}</p>
+      <div class="acoes-linha">
+        <button type="button" class="btn-toggle" data-toggle-card="${esc(idStr)}">${exp ? "Ocultar ▴" : "Detalhes ▾"}</button>
+        ${exp ? "" : `<div class="acoes-dir">
+          <button type="button" class="btn-sq btn-sq-c" data-copy-cmd="${esc(x.cmd)}" title="Copiar só o comando" aria-label="Copiar só o comando ${esc(x.cmd)}">C</button>
+          <button type="button" class="btn-sq btn-sq-p" data-copy-prompt="${esc(idStr)}" title="Copiar prompt completo" aria-label="Copiar prompt completo de ${esc(x.cmd)}">P</button>
+        </div>`}
+      </div>
+      ${detailHTML}
+    </article>
+  </div>`;
 }
 
 function renderizar() {
@@ -1829,6 +1873,7 @@ function renderMenu() {
 
 function abrirMenu(abrir) {
   if (abrir) {
+    $("topo").classList.remove("escondido");
     abrirCatSheet(false);
     renderMenu();
   }
@@ -1882,6 +1927,7 @@ function renderCatSheet() {
 
 function abrirCatSheet(abrir) {
   if (abrir) {
+    $("topo").classList.remove("escondido");
     $("menu").classList.remove("aberto");
     $("menu-fundo").classList.remove("aberto");
     renderCatSheet();
@@ -2312,12 +2358,28 @@ lista.addEventListener("click", async e => {
   renderizar();
 });
 
-/* Botão voltar ao topo */
+/* Cabeçalho retrátil ao rolar + botão voltar ao topo */
+const topoEl = $("topo");
 const btnTopo = $("btn-topo");
+let lastScrollY = Math.max(0, scrollY);
 addEventListener("scroll", () => {
-  btnTopo.classList.toggle("visivel", scrollY > 280);
+  const curY = Math.max(0, scrollY);
+  const delta = curY - lastScrollY;
+  btnTopo.classList.toggle("visivel", curY > 280);
+  const menuOpen = $("menu").classList.contains("aberto") || $("cat-sheet").classList.contains("aberto");
+  if (curY <= 24 || menuOpen || document.activeElement === $("busca")) {
+    topoEl.classList.remove("escondido");
+  } else if (delta > 6 && curY > 56) {
+    topoEl.classList.add("escondido");
+  } else if (delta < -2) {
+    topoEl.classList.remove("escondido");
+  }
+  lastScrollY = curY;
 }, { passive: true });
-btnTopo.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+btnTopo.onclick = () => {
+  topoEl.classList.remove("escondido");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 $("cat-sheet-fundo").onclick = () => abrirCatSheet(false);
 $("btn-sheet-aplicar").onclick = () => abrirCatSheet(false);

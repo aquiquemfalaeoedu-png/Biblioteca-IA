@@ -7,12 +7,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -99,9 +97,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -160,8 +160,8 @@ fun BibliotecaScreen(
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showCategoriesPanel by remember { mutableStateOf(false) }
     var geminiRequest by remember { mutableStateOf<GeminiLaunchRequest?>(null) }
-    var showChrome by remember { mutableStateOf(true) }
-    var scrollAccumulator by remember { mutableFloatStateOf(0f) }
+    var headerHeightPx by remember { mutableIntStateOf(0) }
+    var headerOffsetPx by remember { mutableFloatStateOf(0f) }
     val showScrollToTop by remember {
         derivedStateOf { listState.firstVisibleItemIndex >= 2 }
     }
@@ -169,25 +169,13 @@ fun BibliotecaScreen(
     var pendingBackupJson by remember { mutableStateOf<String?>(null) }
     var pendingBackupCount by remember { mutableIntStateOf(0) }
 
-    val scrollThresholdPx = with(density) { 20.dp.toPx() }
-    val nestedScrollConnection = remember(scrollThresholdPx) {
+    val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                val dy = available.y
-                if (dy < 0f) {
-                    if (scrollAccumulator > 0f) scrollAccumulator = 0f
-                    scrollAccumulator += dy
-                    if (scrollAccumulator <= -scrollThresholdPx && showChrome) {
-                        showChrome = false
-                        scrollAccumulator = 0f
-                    }
-                } else if (dy > 0f) {
-                    if (scrollAccumulator < 0f) scrollAccumulator = 0f
-                    scrollAccumulator += dy
-                    if (scrollAccumulator >= scrollThresholdPx && !showChrome) {
-                        showChrome = true
-                        scrollAccumulator = 0f
-                    }
+                val maxHide = headerHeightPx.toFloat()
+                if (maxHide > 0f && available.y != 0f) {
+                    val next = (headerOffsetPx + available.y).coerceIn(-maxHide, 0f)
+                    headerOffsetPx = next
                 }
                 return Offset.Zero
             }
@@ -200,10 +188,9 @@ fun BibliotecaScreen(
         }
     }
 
-    LaunchedEffect(isAtTop) {
-        if (isAtTop) {
-            showChrome = true
-            scrollAccumulator = 0f
+    LaunchedEffect(isAtTop, showCategoriesPanel, showOverflowMenu) {
+        if (isAtTop || showCategoriesPanel || showOverflowMenu) {
+            headerOffsetPx = 0f
         }
     }
 
@@ -370,14 +357,175 @@ fun BibliotecaScreen(
                 }
 
                 is CatalogUiState.Ready -> {
-                    val effectiveShowChrome = showChrome || state.filteredCommands.isEmpty()
+                    val effectiveHeaderOffsetPx = if (state.filteredCommands.isEmpty()) 0f else headerOffsetPx
+                    val headerTopPaddingDp = with(density) { headerHeightPx.toDp() }
 
-                    Column(modifier = contentModifier) {
-                        // Top pinned container: ZERO title bar — single-row Search + ⋮ Menu + 4 filter pills
+                    Box(modifier = contentModifier) {
+                        // Single full-page vertical LazyColumn under the collapsible header
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = PaddingValues(
+                                start = 14.dp,
+                                end = 14.dp,
+                                top = if (headerHeightPx > 0) headerTopPaddingDp + 8.dp else 112.dp,
+                                bottom = 76.dp,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag("commands_list"),
+                        ) {
+                            if (showCategoriesPanel) {
+                                item(key = "categories_cards_panel") {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = extras.subBlockBg,
+                                        border = BorderStroke(1.dp, extras.cardBorder),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.filter_category_label),
+                                                    style = MaterialTheme.typography.titleSmall.copy(
+                                                        fontWeight = FontWeight.Bold,
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                                TextButton(
+                                                    onClick = { showCategoriesPanel = false },
+                                                    modifier = Modifier.heightIn(min = 48.dp),
+                                                ) {
+                                                    Text("Fechar")
+                                                }
+                                            }
+
+                                            CategoryCardsGrid(
+                                                categories = state.categories,
+                                                categoryCounts = state.categoryCounts,
+                                                selectedCategoryKey = state.filters.categoryKey,
+                                                onSelectCategory = { viewModel.selectCategory(it) },
+                                            )
+
+                                            if (state.filters.categoryKey != null && state.subcategories.isNotEmpty()) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(vertical = 4.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                                )
+                                                Text(
+                                                    text = stringResource(R.string.filter_subcategory_label),
+                                                    style = MaterialTheme.typography.titleSmall.copy(
+                                                        fontWeight = FontWeight.Bold,
+                                                    ),
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                                SubcategoryCardsWrap(
+                                                    subcategories = state.subcategories,
+                                                    subcategoryCounts = state.subcategoryCounts,
+                                                    selectedSubcategory = state.filters.subcategory,
+                                                    allLabel = stringResource(R.string.filter_subcategory_all),
+                                                    onSelectSubcategory = { viewModel.selectSubcategory(it) },
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (state.filteredCommands.isEmpty()) {
+                                item(key = "empty_state") {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 48.dp, horizontal = 24.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.SearchOff,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(48.dp),
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.empty_title),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                textAlign = TextAlign.Center,
+                                            )
+                                            Text(
+                                                text = stringResource(R.string.empty_subtitle),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                textAlign = TextAlign.Center,
+                                            )
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            OutlinedButton(
+                                                onClick = { viewModel.clearFilters() },
+                                                modifier = Modifier.heightIn(min = 48.dp),
+                                            ) {
+                                                Text(stringResource(R.string.action_clear_filters))
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                items(
+                                    items = state.filteredCommands,
+                                    key = { it.key },
+                                    contentType = { if (it.isCombo) "combo" else "command" },
+                                ) { record ->
+                                    CommandCard(
+                                        record = record,
+                                        onCopy = { label, text -> copyToClipboard(record, label, text) },
+                                        onToggleFavorite = { viewModel.toggleFavorite(record) },
+                                        onEdit = { viewModel.openEditEditor(record) },
+                                        onSavePrompt = { resolvedPrompt ->
+                                            viewModel.savePromptCopy(record, resolvedPrompt)
+                                        },
+                                        onDelete = { viewModel.requestDelete(record) },
+                                        onRestoreOriginal = { viewModel.restoreOriginal(record) },
+                                        onJumpToCommand = { cmd ->
+                                            viewModel.jumpToCommand(cmd)
+                                            headerOffsetPx = 0f
+                                            scope.launch { listState.animateScrollToItem(0) }
+                                        },
+                                        onObjectiveClick = { obj ->
+                                            viewModel.selectObjective(obj)
+                                            headerOffsetPx = 0f
+                                            scope.launch { listState.animateScrollToItem(0) }
+                                        },
+                                        onRunWithGemini = { resolvedPrompt ->
+                                            geminiViewModel.reset()
+                                            geminiRequest = GeminiLaunchRequest(
+                                                commandLabel = record.cmd,
+                                                initialPrompt = resolvedPrompt,
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+
+                        // Entire collapsible header (search bar + ⋮ menu + filter pills + active chips)
                         Surface(
                             color = extras.headerBg,
                             tonalElevation = 0.dp,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.TopCenter)
+                                .onSizeChanged { headerHeightPx = it.height }
+                                .graphicsLayer { translationY = effectiveHeaderOffsetPx },
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 val activeSheetFilters = listOfNotNull(
@@ -386,7 +534,7 @@ fun BibliotecaScreen(
                                     state.filters.objective,
                                 ).size
 
-                                // Single-line top bar: Search (flex:1) + compact ⋮ Menu (38dp visual inside accessible touch target)
+                                // Single-line top bar: Search (flex:1) + compact ⋮ Menu
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -394,7 +542,7 @@ fun BibliotecaScreen(
                                             start = 12.dp,
                                             end = 8.dp,
                                             top = 6.dp,
-                                            bottom = if (effectiveShowChrome) 2.dp else 6.dp,
+                                            bottom = 2.dp,
                                         ),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -787,17 +935,12 @@ fun BibliotecaScreen(
                                 }
 
                                 // Single aligned row of 4 filter pills with total count inside "Todos (N)"
-                                AnimatedVisibility(
-                                    visible = effectiveShowChrome,
-                                    enter = expandVertically(tween(180)) + fadeIn(tween(160)),
-                                    exit = shrinkVertically(tween(160)) + fadeOut(tween(120)),
-                                ) {
-                                    Column(modifier = Modifier.fillMaxWidth()) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             QuickTabPill(
@@ -985,166 +1128,7 @@ fun BibliotecaScreen(
                                             }
                                         }
                                     }
-                                }
-
                                 HorizontalDivider(color = extras.cardBorder)
-                            }
-                        }
-
-                        // Single full-page vertical LazyColumn (includes vertical Category & Subcategory cards when toggled!)
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = PaddingValues(
-                                start = 14.dp,
-                                end = 14.dp,
-                                top = 8.dp,
-                                bottom = 76.dp,
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .testTag("commands_list"),
-                        ) {
-                            if (showCategoriesPanel) {
-                                item(key = "categories_cards_panel") {
-                                    Surface(
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = extras.subBlockBg,
-                                        border = BorderStroke(1.dp, extras.cardBorder),
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Column(
-                                            modifier = Modifier.padding(14.dp),
-                                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                            ) {
-                                                Text(
-                                                    text = stringResource(R.string.filter_category_label),
-                                                    style = MaterialTheme.typography.titleSmall.copy(
-                                                        fontWeight = FontWeight.Bold,
-                                                    ),
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                )
-                                                TextButton(
-                                                    onClick = { showCategoriesPanel = false },
-                                                    modifier = Modifier.heightIn(min = 48.dp),
-                                                ) {
-                                                    Text("Fechar")
-                                                }
-                                            }
-
-                                            CategoryCardsGrid(
-                                                categories = state.categories,
-                                                categoryCounts = state.categoryCounts,
-                                                selectedCategoryKey = state.filters.categoryKey,
-                                                onSelectCategory = { viewModel.selectCategory(it) },
-                                            )
-
-                                            if (state.filters.categoryKey != null && state.subcategories.isNotEmpty()) {
-                                                HorizontalDivider(
-                                                    modifier = Modifier.padding(vertical = 4.dp),
-                                                    color = MaterialTheme.colorScheme.outlineVariant,
-                                                )
-                                                Text(
-                                                    text = stringResource(R.string.filter_subcategory_label),
-                                                    style = MaterialTheme.typography.titleSmall.copy(
-                                                        fontWeight = FontWeight.Bold,
-                                                    ),
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                )
-                                                SubcategoryCardsWrap(
-                                                    subcategories = state.subcategories,
-                                                    subcategoryCounts = state.subcategoryCounts,
-                                                    selectedSubcategory = state.filters.subcategory,
-                                                    allLabel = stringResource(R.string.filter_subcategory_all),
-                                                    onSelectSubcategory = { viewModel.selectSubcategory(it) },
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (state.filteredCommands.isEmpty()) {
-                                item(key = "empty_state") {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 48.dp, horizontal = 24.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Outlined.SearchOff,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(48.dp),
-                                            )
-                                            Text(
-                                                text = stringResource(R.string.empty_title),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                textAlign = TextAlign.Center,
-                                            )
-                                            Text(
-                                                text = stringResource(R.string.empty_subtitle),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                textAlign = TextAlign.Center,
-                                            )
-                                            Spacer(modifier = Modifier.height(6.dp))
-                                            OutlinedButton(
-                                                onClick = { viewModel.clearFilters() },
-                                                modifier = Modifier.heightIn(min = 48.dp),
-                                            ) {
-                                                Text(stringResource(R.string.action_clear_filters))
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                items(
-                                    items = state.filteredCommands,
-                                    key = { it.key },
-                                    contentType = { if (it.isCombo) "combo" else "command" },
-                                ) { record ->
-                                    CommandCard(
-                                        record = record,
-                                        onCopy = { label, text -> copyToClipboard(record, label, text) },
-                                        onToggleFavorite = { viewModel.toggleFavorite(record) },
-                                        onEdit = { viewModel.openEditEditor(record) },
-                                        onSavePrompt = { resolvedPrompt ->
-                                            viewModel.savePromptCopy(record, resolvedPrompt)
-                                        },
-                                        onDelete = { viewModel.requestDelete(record) },
-                                        onRestoreOriginal = { viewModel.restoreOriginal(record) },
-                                        onJumpToCommand = { cmd ->
-                                            viewModel.jumpToCommand(cmd)
-                                            showChrome = true
-                                            scope.launch { listState.animateScrollToItem(0) }
-                                        },
-                                        onObjectiveClick = { obj ->
-                                            viewModel.selectObjective(obj)
-                                            showChrome = true
-                                            scope.launch { listState.animateScrollToItem(0) }
-                                        },
-                                        onRunWithGemini = { resolvedPrompt ->
-                                            geminiViewModel.reset()
-                                            geminiRequest = GeminiLaunchRequest(
-                                                commandLabel = record.cmd,
-                                                initialPrompt = resolvedPrompt,
-                                            )
-                                        },
-                                    )
-                                }
                             }
                         }
                     }
@@ -1166,7 +1150,7 @@ fun BibliotecaScreen(
                         ) {
                             IconButton(
                                 onClick = {
-                                    showChrome = true
+                                    headerOffsetPx = 0f
                                     scope.launch { listState.animateScrollToItem(0) }
                                 },
                                 modifier = Modifier

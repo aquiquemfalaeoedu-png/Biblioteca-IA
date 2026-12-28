@@ -54,11 +54,7 @@ fun ComboPreviewSection(
     val extras = LocalBibliotecaExtras.current
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(extras.promptBoxColor)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
