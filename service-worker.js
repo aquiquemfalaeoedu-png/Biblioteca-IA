@@ -1,6 +1,6 @@
-const CACHE_NAME = "biblioteca-ia-pwa-v1";
+const CACHE_NAME = "biblioteca-ia-pwa-v2";
 const PRECACHE_ASSETS = [
-  "./biblioteca_ia_app.html",
+  "./index.html",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
@@ -42,7 +42,7 @@ self.addEventListener("fetch", event => {
         return res;
       }).catch(() => {
         if (req.mode === "navigate") {
-          return caches.match("./biblioteca_ia_app.html");
+          return caches.match("./index.html");
         }
         return undefined;
       });

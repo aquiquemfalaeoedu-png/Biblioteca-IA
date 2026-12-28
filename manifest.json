@@ -4,7 +4,7 @@
   "description": "Catálogo offline de comandos, combos e prompts para trabalhar com IA.",
   "lang": "pt-BR",
   "dir": "ltr",
-  "start_url": "./biblioteca_ia_app.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
