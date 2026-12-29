@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<!-- Biblioteca IA v6 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Biblioteca IA</title>
 <meta name="description" content="Catálogo offline de comandos, combos e prompts para trabalhar com IA.">
 <meta name="theme-color" content="#C1D2EC">
@@ -29,8 +30,11 @@
   --pill-border: #1D4ED8;
   --img-badge-bg: #FDE68A;
   --img-badge-text: #78350F;
-  --var-hl: #1D4ED8;
-  --var-hl-bg: rgba(29, 78, 216, 0.12);
+  --cmd-hl-bg: #DBEAFE;
+  --cmd-hl-text: #1E3A8A;
+  --var-hl: #92400E;
+  --var-hl-bg: #FEF3C7;
+  --var-hl-border: #F59E0B;
   --star-active: #D97706;
   --star-inactive: #5E78A3;
   --success: #15803D;
@@ -78,8 +82,11 @@ html.escuro {
   --pill-border: rgba(125, 211, 252, 0.30);
   --img-badge-bg: rgba(251, 191, 36, 0.20);
   --img-badge-text: #FDE68A;
-  --var-hl: #7DD3FC;
-  --var-hl-bg: rgba(125, 211, 252, 0.14);
+  --cmd-hl-bg: rgba(56, 189, 248, 0.22);
+  --cmd-hl-text: #E0F2FE;
+  --var-hl: #FDE68A;
+  --var-hl-bg: rgba(251, 191, 36, 0.22);
+  --var-hl-border: rgba(251, 191, 36, 0.45);
   --star-active: #FACC15;
   --star-inactive: #93C5FD;
   --danger: #F87171;
@@ -109,6 +116,9 @@ html[data-letra="g"] { --txt-scale: 1.14; }
 html[data-letra="gg"] { --txt-scale: 1.28; }
 
 * { box-sizing: border-box; }
+html {
+  background: var(--app-bg);
+}
 body {
   margin: 0;
   min-height: 100vh;
@@ -126,6 +136,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 [hidden] { display: none !important; }
 
+/* ESCUDO OPACO DA BARRA DE STATUS (evita texto atrás da barra ao rolar) */
+#status-shield {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--header-bg);
+  z-index: 35;
+  pointer-events: none;
+}
+
 /* TOPO COMPACTO EM LINHA ÚNICA (BUSCA + MENU ⋮) */
 #topo {
   position: sticky;
@@ -133,7 +155,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   z-index: 30;
   background: var(--header-bg);
   border-bottom: 1px solid var(--card-border);
-  padding: 8px 10px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
   transition: transform 0.22s ease;
   will-change: transform;
 }
@@ -171,21 +193,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 #busca {
   width: 100%;
-  height: 38px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--card-border);
   background: var(--input-bg);
   color: var(--text-primary);
-  padding: 0 36px 0 34px;
-  font-size: 14px;
+  padding: 0 44px 0 36px;
+  font-size: 15px;
 }
 #busca::placeholder { color: var(--text-muted); }
 #busca::-webkit-search-cancel-button { display: none; }
 #btn-voz, #btn-busca-limpar {
   position: absolute;
-  right: 2px;
-  width: 34px;
-  height: 34px;
+  right: 0;
+  width: 44px;
+  height: 44px;
   border: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -222,21 +244,28 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .filter-row::-webkit-scrollbar { display: none; }
 .chip {
-  flex: 1 0 auto;
-  height: 31px;
+  flex: 1 1 0;
+  height: 36px;
+  min-height: 36px;
+  position: relative;
   min-width: 0;
   border-radius: 999px;
   border: 1px solid var(--btn-sec-border);
   background: var(--btn-sec-bg);
   color: var(--btn-sec-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  padding: 0 11px;
+  padding: 0 10px;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
 .chip.ativo {
   background: var(--btn-primary-bg);
@@ -269,7 +298,98 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #lista {
   max-width: 680px;
   margin: 0 auto;
-  padding: 9px 10px 84px;
+  padding: 10px 12px calc(108px + env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+}
+
+/* NAVEGAÇÃO: CABEÇALHO DE CATEGORIA / SUBCATEGORIA */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.back-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--btn-sec-border);
+  background: var(--btn-sec-bg);
+  color: var(--btn-sec-text);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.nav-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+.nav-title {
+  margin: 0;
+  font-size: calc(17px * var(--txt-scale));
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.nav-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.home-cat-grid {
+  padding-right: 4px;
+}
+.sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sub-row {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+  font-size: calc(15px * var(--txt-scale));
+  font-weight: 700;
+}
+.sub-row.destaque {
+  border-left: 4px solid var(--accent-border);
+}
+.sub-row-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sub-group-title {
+  margin: 14px 2px 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--card-border);
+  font-size: calc(14px * var(--txt-scale));
+  font-weight: 800;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sub-group-title:first-child {
+  margin-top: 2px;
 }
 .resumo {
   margin: 0 2px 7px;
@@ -293,17 +413,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* CARDS DE COMANDO — META FORA, DESCRIÇÃO EM DESTAQUE, C/P QUADRADOS */
 .card-group {
-  margin: 0 0 11px;
-}
-.card-meta-out {
-  font-size: calc(11px * var(--txt-scale));
-  font-weight: 400;
-  color: var(--text-muted);
-  letter-spacing: 0.01em;
-  padding: 0 6px 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 0 0 8px;
 }
 .card {
   position: relative;
@@ -311,14 +421,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border: 1px solid var(--card-border);
   border-left: 4px solid var(--accent-border);
   border-radius: 12px;
-  padding: 10px 11px 6px 13px;
+  padding: 8px 10px 4px 12px;
   margin: 0;
   box-shadow: var(--shadow);
 }
 .card.expanded {
   border: 1.5px solid var(--accent-border);
   border-left: 4px solid var(--accent-border);
-  padding: 14px 15px 16px 16px;
+  padding: 12px 16px 14px 16px;
 }
 .card-top {
   display: flex;
@@ -356,6 +466,61 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   font-size: 0.96em;
   line-height: 1;
 }
+.combo-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+.combo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.combo-icon-only {
+  font-family: system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.combo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.combo-chip {
+  display: inline-flex;
+  align-items: center;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  border-radius: 6px;
+  padding: 2px 6px;
+  color: var(--pill-text);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: calc(11.5px * var(--txt-scale));
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.combo-plus {
+  font-size: calc(12px * var(--txt-scale));
+  font-weight: 800;
+  color: var(--text-muted);
+  line-height: 1;
+  padding: 0 1px;
+}
+.combo-title {
+  margin: 5px 0 3px;
+  font-size: calc(16px * var(--txt-scale));
+  line-height: 1.35;
+  color: var(--text-primary);
+  font-weight: 700;
+}
 .badge {
   display: inline-flex;
   align-items: center;
@@ -377,11 +542,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: var(--img-badge-text);
 }
 
-/* ESTRELA DE FAVORITO LIMPA (CANTO SUPERIOR DIREITO) */
+/* ESTRELA DE FAVORITO LIMPA (CANTO SUPERIOR DIREITO, TOQUE 44px) */
 .btn-fav {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px -8px -6px 0;
   border: 0;
   background: transparent;
   color: var(--star-inactive);
@@ -390,19 +557,24 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: grid;
   place-items: center;
   padding: 0;
-  flex: 0 0 30px;
+  flex: 0 0 44px;
   border-radius: 50%;
 }
 .btn-fav.ativo { color: var(--star-active); }
 .btn-fav:active { transform: scale(0.92); }
 
-/* DESCRIÇÃO COM DESTAQUE PRINCIPAL */
+/* DESCRIÇÃO COM DESTAQUE PRINCIPAL (16px) */
 .desc {
-  margin: 6px 0 8px;
-  font-size: calc(15.2px * var(--txt-scale));
+  margin: 4px 0 4px;
+  font-size: calc(16px * var(--txt-scale));
   line-height: 1.42;
   color: var(--text-primary);
   font-weight: 600;
+}
+.combo-desc {
+  margin: 0 0 4px;
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 /* BASE: DETALHES À ESQUERDA, QUADRADOS C/P À DIREITA */
@@ -411,7 +583,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px;
+  min-height: 44px;
 }
 .acoes-dir {
   display: flex;
@@ -419,17 +591,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   align-items: center;
 }
 .btn-toggle {
-  padding: 5px 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px 0 0;
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
 .btn-sq {
+  position: relative;
   width: 29px;
   height: 29px;
   min-width: 29px;
@@ -443,6 +618,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   justify-content: center;
   transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
+/* Área de toque expandida invisível sem alterar o visual dos botões C e P */
+.btn-sq::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -3px;
+  right: -3px;
+}
+.btn-sq-c::after { left: -8px; right: -3px; }
+.btn-sq-p::after { left: -3px; right: -8px; }
 .btn-sq-c {
   border: 1px solid var(--btn-sec-border);
   background: var(--btn-sec-bg);
@@ -488,17 +674,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: #F8FAFC !important;
 }
 
-/* DETALHES EXPANDIDOS — LIMPO, SEM CAIXAS INTERNAS, APENAS DIVISÓRIAS SUTIS */
+/* DETALHES EXPANDIDOS — 16px laterais, 12px entre seções, 8px dentro da seção */
 .detalhe {
   margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   cursor: pointer;
 }
 .detail-sec {
-  padding-top: 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .section-label {
   font-size: 10.2px;
@@ -506,7 +695,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
-  margin: 0 0 8px;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -517,8 +706,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .detail-tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 9px;
+  gap: 8px;
+  margin-bottom: 0;
   flex-wrap: wrap;
 }
 .detail-tab {
@@ -539,34 +728,47 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 .exemplo-txt, .prompt-box {
   margin: 0;
-  font-size: calc(13px * var(--txt-scale));
-  line-height: 1.55;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: calc(16px * var(--txt-scale));
+  font-weight: 500;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: var(--text-primary);
   user-select: text;
 }
+.exemplo-txt {
+  font-size: calc(15px * var(--txt-scale));
+  font-weight: 400;
+}
 .prompt-box {
-  max-height: 240px;
-  overflow: auto;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: calc(12.4px * var(--txt-scale));
+  max-height: none;
+  overflow: visible;
+}
+.cmd-hl {
+  background: var(--cmd-hl-bg);
+  color: var(--cmd-hl-text);
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 4px;
 }
 mark.var-hl {
   background: var(--var-hl-bg);
   color: var(--var-hl);
-  font-weight: 800;
+  border: 1px solid var(--var-hl-border);
+  font-weight: 700;
   padding: 0 3px;
   border-radius: 4px;
 }
 .como {
   margin: 0;
   padding-left: 18px;
-  font-size: calc(13px * var(--txt-scale));
-  line-height: 1.52;
+  font-size: calc(15px * var(--txt-scale));
+  line-height: 1.5;
   color: var(--text-secondary);
 }
-.como li { margin-bottom: 4px; }
+.como li { margin-bottom: 8px; }
+.como li:last-child { margin-bottom: 0; }
 
 /* PRÉVIA VISUAL DO RESULTADO ESPERADO */
 .preview-img-wrap {
@@ -576,7 +778,7 @@ mark.var-hl {
   background: var(--input-bg);
   border: 1px solid var(--card-border);
   cursor: zoom-in;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 .preview-img-wrap img {
   display: block;
@@ -598,7 +800,7 @@ mark.var-hl {
   padding: 3px 8px;
 }
 .preview-caption {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 12.2px;
   line-height: 1.42;
   color: var(--text-secondary);
@@ -658,8 +860,8 @@ button.sim {
 /* BOTÃO DISCRETO VOLTAR AO TOPO */
 #btn-topo {
   position: fixed;
-  right: 16px;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 25;
   width: 44px;
   height: 44px;
@@ -682,6 +884,10 @@ button.sim {
   pointer-events: auto;
   transform: translateY(0);
 }
+body.kb-open #btn-topo {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 
 /* MENU LATERAL / OVERFLOW */
 #menu-fundo {
@@ -702,7 +908,7 @@ button.sim {
   border-left: 1px solid var(--card-border);
   z-index: 41;
   overflow-y: auto;
-  padding: 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
   color: var(--text-primary);
   box-shadow: -8px 0 28px rgba(0, 0, 0, 0.22);
 }
@@ -982,9 +1188,12 @@ textarea.field { resize: vertical; line-height: 1.45; }
 }
 .sheet-scroll {
   overflow-y: auto;
+  overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
   flex: 1;
   min-height: 0;
+  padding-right: 8px;
   padding-bottom: 10px;
 }
 .sheet-label-row {
@@ -1002,6 +1211,8 @@ textarea.field { resize: vertical; line-height: 1.45; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
 }
 @media (min-width: 640px) {
   .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1010,6 +1221,9 @@ textarea.field { resize: vertical; line-height: 1.45; }
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: 58px;
   text-align: left;
   padding: 8px 9px;
@@ -1101,7 +1315,11 @@ textarea.field { resize: vertical; line-height: 1.45; }
 }
 
 @media (max-width: 360px) {
-  .chip { font-size: 11px; padding: 0 8px; }
+  .chip { font-size: 12px; padding: 0 6px; }
+  .cat-tile { padding: 8px 7px; gap: 6px; }
+  .cat-tile-icon { width: 28px; height: 28px; font-size: 15px; }
+  .cat-tile-name { font-size: 11.8px; }
+  .combo-chip { font-size: calc(10.8px * var(--txt-scale)); }
 }
 </style>
 <link rel="manifest" href="manifest.json">
@@ -1113,6 +1331,7 @@ textarea.field { resize: vertical; line-height: 1.45; }
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
+<div id="status-shield" aria-hidden="true"></div>
 <header id="topo">
   <div class="hdr-inner">
     <div class="search-row">
@@ -1124,11 +1343,10 @@ textarea.field { resize: vertical; line-height: 1.45; }
       </div>
       <button type="button" class="icon-btn" id="btn-menu" aria-label="Abrir menu" title="Menu">⋮</button>
     </div>
-    <div class="filter-row" role="tablist" aria-label="Filtros rápidos">
-      <button type="button" class="chip" id="tab-todos">Todos</button>
-      <button type="button" class="chip" id="tab-fav">Favoritos</button>
-      <button type="button" class="chip" id="tab-combos">Combos</button>
-      <button type="button" class="chip" id="tab-cats">Categorias ▾</button>
+    <div class="filter-row" role="tablist" aria-label="Abas principais">
+      <button type="button" class="chip" id="tab-inicio" role="tab">Início</button>
+      <button type="button" class="chip" id="tab-todos" role="tab">Todos</button>
+      <button type="button" class="chip" id="tab-fav" role="tab">Favoritos</button>
     </div>
     <div class="active-chips" id="active-chips" hidden></div>
   </div>
@@ -1295,7 +1513,6 @@ const EMOJI_RULES = [
   ["⚡", ["eletric","elétric","circuit","bateria","rele","relé","tensao","tensão","corrente","fiacao","fiação","voltagem","alternador","ignicao","ignição","energia","solar","led","eletron","eletrôn"]],
   ["🔧", ["mecanic","mecânic","oficina","reparo","conserto","manutenc","manutenç","desmontag","montag","motor","moto ","carro","automot","peca","peça","valvula","válvula","rolamento","torque","ferramenta","hydraulic","hidraul","bancada","lubrific","freio","suspens","engrenag"]],
   ["🔍", ["rootcause","fivewhys","diagnost","diagnóst","causa raiz","falha","defeito","troubleshoot","debug","auditor","audit","inspec","inspeç","investiga","erro","bug","mistake","validate"]],
-  ["🧬", ["anatomy","anatom","xray","raio x","raios x","cutaway","crosssection","inside","layers","por dentro","camada","biolog","medic","saude","saúde","genet","cientific","científ","microscop","macroscop"]],
   ["📐", ["explodedview","vista explod","prancha","schematic","esquemat","esquemát","blueprint","wireframe","arquitetura visual","planta","cad","isometr","technicaldrawing","desenho tecnico","desenho técnico","scale","escala"]],
   ["📊", ["flowchart","fluxograma","diagram","tabela","table","chart","grafico","gráfico","infograph","infográf","matrix","matriz","spreadsheet","planilha","dataanalysis","dados","kpi","metric","timeline","linha do tempo","compar","versus","evolution","cheatsheet","sketchnote"]],
   ["📖", ["manualtecnico","manual","sop","pop","procedimento","guia","handbook","documentac","documentaç","checklist","stepbystep","passo a passo","tutorial","playbooks","playbook","wiki","glossario","glossário"]],
@@ -1317,7 +1534,7 @@ const EMOJI_RULES = [
 const CAT_FALLBACK = {
   foto:"📷", imagem:"🎨", design:"🧩", diagramas:"📐", video:"🎬", conteudo:"📱",
   marketing:"📣", escrita:"✍️", aprender:"🎓", pesquisa:"🔬", analise:"🔍",
-  negocios:"💼", codigo:"💻", ideias:"💡", prompts:"🤖", combos:"⚙️", meus:"✏️"
+  negocios:"💼", codigo:"💻", ideias:"💡", prompts:"🤖", combos:"🧬", meus:"✏️"
 };
 const matchEmoji = text => {
   const s = String(text || "").toLowerCase();
@@ -1326,8 +1543,14 @@ const matchEmoji = text => {
   }
   return null;
 };
-const emojiForItem = x => matchEmoji(`${x.cmd} ${x.sub || ""} ${x.desc || ""}`) || CAT_FALLBACK[x.cat] || (CAT[x.cat] && CAT[x.cat].e) || "🔹";
-const emojiForName = (name, fb = "🔹") => matchEmoji(name) || fb;
+const catIconFor = catKey => (CAT[catKey] && CAT[catKey].e) || CAT_FALLBACK[catKey] || "🔹";
+const emojiForItem = x => x.isCombo ? "🧬" : catIconFor(x.cat);
+const emojiForName = (name, fb = "🔹") => {
+  const rec = POR_CMD[name];
+  if (rec) return rec.cat === "combos" ? "🧬" : catIconFor(rec.cat);
+  const em = matchEmoji(name);
+  return em && em !== "🧬" ? em : fb;
+};
 
 /* ==================== UTILITÁRIOS E ESTADO ==================== */
 const $ = id => document.getElementById(id);
@@ -1479,7 +1702,8 @@ function buildRecords() {
 
 let TODOS = buildRecords();
 const estado = {
-  tab: "todos", // todos | fav | combos | rec | meus | preview | prompts
+  tab: "inicio", // inicio | todos | fav | rec | meus | preview | prompts
+  view: "home",  // home | cat | sub | list
   q: "",
   cat: "",
   sub: "",
@@ -1490,21 +1714,35 @@ const estado = {
   limit: 40
 };
 
-const PLACEHOLDER_RE = /\[(?:SEU TEMA|TEMA|[A-ZÀ-Ú0-9 _\/+\-]{2,28})\]/gi;
+/* Destaque visual seguro (URL-safe, HTML-escaped) para /comando e [placeholder] */
+const RICH_TOKEN_RE = /(https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+)|(\[[A-Za-zÀ-ÿ0-9][^\]\n]{0,80}\])|(^|[\s(\[{"'.,;:!?–—→])(\/[a-zA-ZÀ-ÿ][a-zA-ZÀ-ÿ0-9_-]{1,39})(?=$|[\s)\]}"'.,;:!?–—→])/g;
+function formatRichTextHTML(raw) {
+  const s = String(raw ?? "");
+  let out = "";
+  let last = 0;
+  RICH_TOKEN_RE.lastIndex = 0;
+  let m;
+  while ((m = RICH_TOKEN_RE.exec(s)) !== null) {
+    out += esc(s.slice(last, m.index));
+    if (m[1]) {
+      // URL intacta (nunca destaca barras dentro de links)
+      out += esc(m[1]);
+    } else if (m[2]) {
+      // Placeholder entre colchetes com estilo distinto
+      out += `<mark class="var-hl">${esc(m[2])}</mark>`;
+    } else {
+      // /comando destacado com fundo azul claro e texto azul escuro em negrito
+      out += esc(m[3] || "") + `<span class="cmd-hl">${esc(m[4])}</span>`;
+    }
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+}
+
 function highlightPromptHTML(x, tema) {
   const base = promptDe(x, "");
   const trimmed = String(tema || "").trim().replace(/\.+$/, "");
-  if (!trimmed) {
-    let out = "";
-    let last = 0;
-    PLACEHOLDER_RE.lastIndex = 0;
-    let m;
-    while ((m = PLACEHOLDER_RE.exec(base)) !== null) {
-      out += esc(base.slice(last, m.index)) + `<mark class="var-hl">${esc(m[0])}</mark>`;
-      last = m.index + m[0].length;
-    }
-    return out + esc(base.slice(last));
-  }
+  if (!trimmed) return formatRichTextHTML(base);
   const hasSeuTema = /\[SEU TEMA\]/i.test(base);
   const hasTema = /\[TEMA\]/i.test(base);
   if (hasSeuTema || hasTema) {
@@ -1513,12 +1751,12 @@ function highlightPromptHTML(x, tema) {
     let last = 0;
     let m;
     while ((m = re.exec(base)) !== null) {
-      out += esc(base.slice(last, m.index)) + `<mark class="var-hl">${esc(trimmed)}</mark>`;
+      out += formatRichTextHTML(base.slice(last, m.index)) + `<mark class="var-hl">${esc(trimmed)}</mark>`;
       last = m.index + m[0].length;
     }
-    return out + esc(base.slice(last));
+    return out + formatRichTextHTML(base.slice(last));
   }
-  return esc(base) + `\nTema: <mark class="var-hl">${esc(trimmed)}</mark>.`;
+  return formatRichTextHTML(base) + `\nTema: <mark class="var-hl">${esc(trimmed)}</mark>.`;
 }
 
 const toast = msg => {
@@ -1577,11 +1815,38 @@ darkMedia.addEventListener("change", aplicarAparencia);
 /* ==================== FILTRAGEM E RENDERIZAÇÃO ==================== */
 const lista = $("lista");
 
+function sortKeyCmd(s) {
+  return norm(s).replace(/^[\/\s]+/, "").trim();
+}
+function sortAZ(arr) {
+  return arr.slice().sort((a, b) => {
+    const c = sortKeyCmd(a.cmd).localeCompare(sortKeyCmd(b.cmd), "pt-BR");
+    if (c !== 0) return c;
+    return String(a.cmd).localeCompare(String(b.cmd), "pt-BR");
+  });
+}
+
+function catStats() {
+  const contCat = {};
+  const subsPorCat = {};
+  TODOS.forEach(x => {
+    contCat[x.cat] = (contCat[x.cat] || 0) + 1;
+    if (!subsPorCat[x.cat]) subsPorCat[x.cat] = new Map();
+    const s = x.sub || "Geral";
+    subsPorCat[x.cat].set(s, (subsPorCat[x.cat].get(s) || 0) + 1);
+  });
+  return { contCat, subsPorCat };
+}
+
 function filtrar() {
-  if (estado.tab === "prompts") {
-    const qTerms = norm(estado.q).split(/\s+/).filter(Boolean);
+  const qRaw = norm(estado.q).trim();
+  const qTerms = qRaw.split(/\s+/).filter(Boolean);
+
+  if (estado.tab === "prompts" && !qTerms.length) {
+    return prompts().map(p => ({ ...p, isPrompt: true, id: "p:" + p.id }));
+  }
+  if (estado.tab === "prompts" && qTerms.length) {
     return prompts().filter(p => {
-      if (!qTerms.length) return true;
       const hay = norm(`${p.titulo} ${p.desc || ""} ${p.categoria || ""} ${p.tarefa || ""} ${p.texto}`);
       return qTerms.every(t => hay.includes(t));
     }).map(p => ({ ...p, isPrompt: true, id: "p:" + p.id }));
@@ -1590,31 +1855,49 @@ function filtrar() {
   const fSet = new Set(favs());
   const rList = recentes();
   const rSet = new Set(rList);
-  const qRaw = norm(estado.q).trim();
-  const qTerms = qRaw.split(/\s+/).filter(Boolean);
 
   let out = TODOS.filter(x => {
-    if (estado.tab === "fav" && !fSet.has(x.cmd)) return false;
-    if (estado.tab === "combos" && !x.isCombo) return false;
-    if (estado.tab === "rec" && !rSet.has(x.cmd)) return false;
-    if (estado.tab === "meus" && !x.meu) return false;
-    if (estado.tab === "preview" && !getPreview(x.cmd)) return false;
-    if (estado.cat && x.cat !== estado.cat) return false;
-    if (estado.sub && x.sub !== estado.sub) return false;
-    if (!qTerms.length) return true;
-    const hay = norm(`${x.cmd} ${x.desc} ${x.sub || ""} ${(CAT[x.cat] && CAT[x.cat].n) || ""} ${x.tags || ""} ${x.ex || ""}`);
-    return qTerms.every(t => hay.includes(t));
+    if (!qTerms.length) {
+      if (estado.tab === "fav" && !fSet.has(x.cmd)) return false;
+      if (estado.tab === "rec" && !rSet.has(x.cmd)) return false;
+      if (estado.tab === "meus" && !x.meu) return false;
+      if (estado.tab === "preview" && !getPreview(x.cmd)) return false;
+      if (estado.cat && x.cat !== estado.cat) return false;
+      if (estado.sub && (x.sub || "Geral") !== estado.sub) return false;
+    } else {
+      if (estado.tab === "fav" && !fSet.has(x.cmd)) return false;
+      if (estado.tab === "rec" && !rSet.has(x.cmd)) return false;
+      if (estado.tab === "meus" && !x.meu) return false;
+      if (estado.tab === "preview" && !getPreview(x.cmd)) return false;
+      if (estado.cat && x.cat !== estado.cat) return false;
+      if (estado.sub && (x.sub || "Geral") !== estado.sub) return false;
+      const hay = norm(`${x.cmd} ${x.desc} ${x.sub || ""} ${(CAT[x.cat] && CAT[x.cat].n) || ""} ${x.tags || ""} ${x.ex || ""}`);
+      if (!qTerms.every(t => hay.includes(t))) return false;
+    }
+    return true;
   });
 
-  if (estado.tab === "rec") {
+  if (estado.tab === "rec" && !qRaw) {
     out.sort((a, b) => rList.indexOf(a.cmd) - rList.indexOf(b.cmd));
   } else if (qRaw) {
     out.sort((a, b) => {
       const as = norm(a.cmd).startsWith(qRaw) ? 2 : norm(a.cmd).includes(qRaw) ? 1 : 0;
       const bs = norm(b.cmd).startsWith(qRaw) ? 2 : norm(b.cmd).includes(qRaw) ? 1 : 0;
-      return bs - as;
+      if (bs !== as) return bs - as;
+      return sortKeyCmd(a.cmd).localeCompare(sortKeyCmd(b.cmd), "pt-BR");
     });
+  } else if (estado.view === "sub" && estado.cat && !estado.sub) {
+    // Dentro da categoria com todas subcategorias: agrupar por subcategoria e ordenar A-Z
+    out.sort((a, b) => {
+      const sc = String(a.sub || "Geral").localeCompare(String(b.sub || "Geral"), "pt-BR");
+      if (sc !== 0) return sc;
+      return sortKeyCmd(a.cmd).localeCompare(sortKeyCmd(b.cmd), "pt-BR");
+    });
+  } else {
+    // Todos, Favoritos e subcategoria específica em ordem A-Z
+    out = sortAZ(out);
   }
+
   if (estado.agrupar && estado.tab === "todos" && !estado.cat && !qRaw) {
     const hide = new Set();
     out = out.filter(x => {
@@ -1627,21 +1910,24 @@ function filtrar() {
 }
 
 function renderHeaderState() {
-  $("tab-todos").classList.toggle("ativo", estado.tab === "todos" && !estado.cat);
+  const isHome = estado.tab === "inicio";
+  const isTodos = estado.tab === "todos";
+  const isFav = estado.tab === "fav";
+  $("tab-inicio").classList.toggle("ativo", isHome && !estado.q);
+  $("tab-inicio").setAttribute("aria-selected", String(isHome && !estado.q));
+  $("tab-todos").classList.toggle("ativo", isTodos && !estado.cat);
+  $("tab-todos").setAttribute("aria-selected", String(isTodos && !estado.cat));
   $("tab-todos").textContent = `Todos (${TODOS.length})`;
-  $("tab-fav").classList.toggle("ativo", estado.tab === "fav");
+  $("tab-fav").classList.toggle("ativo", isFav);
+  $("tab-fav").setAttribute("aria-selected", String(isFav));
   const favCount = favs().length;
   $("tab-fav").textContent = favCount > 0 ? `Favoritos (${favCount})` : "Favoritos";
-  $("tab-combos").classList.toggle("ativo", estado.tab === "combos");
-  $("tab-cats").classList.toggle("ativo", !!estado.cat);
-  $("tab-cats").textContent = estado.cat ? `${CAT[estado.cat].e} ${CAT[estado.cat].n.split(" ")[0]} ▾` : "Categorias ▾";
 
   const chips = [];
   if (estado.tab === "rec") chips.push(`<button type="button" class="active-chip" data-clear-tab>Recentes ✕</button>`);
   if (estado.tab === "meus") chips.push(`<button type="button" class="active-chip" data-clear-tab>Meus comandos/combos ✕</button>`);
   if (estado.tab === "preview") chips.push(`<button type="button" class="active-chip" data-clear-tab>Com imagem (${TODOS.filter(x => getPreview(x.cmd)).length}) ✕</button>`);
   if (estado.tab === "prompts") chips.push(`<button type="button" class="active-chip" data-clear-tab>Meus prompts ✕</button>`);
-  if (estado.cat) chips.push(`<button type="button" class="active-chip" data-clear-cat>${esc(CAT[estado.cat].n)}${estado.sub ? " › " + esc(estado.sub) : ""} ✕</button>`);
   const ac = $("active-chips");
   ac.innerHTML = chips.join("");
   ac.hidden = !chips.length;
@@ -1651,14 +1937,32 @@ function renderHeaderState() {
   if ($("btn-voz").dataset.supported === "1") $("btn-voz").hidden = hasQ;
 }
 
-function cardHTML(x, fSet) {
+function splitComboTitleDesc(x) {
+  if (x.comboObj && x.comboObj.uso) {
+    return { title: x.comboObj.uso, desc: x.comboObj.quando || "" };
+  }
+  const raw = String(x.desc || "");
+  const idx = raw.indexOf(" — ");
+  if (idx !== -1) {
+    return { title: raw.slice(0, idx).trim(), desc: raw.slice(idx + 3).trim() };
+  }
+  return { title: raw, desc: "" };
+}
+
+function comboChipsHTML(cmdStr) {
+  const parts = String(cmdStr || "").split(/\s*\+\s*/).map(p => p.trim()).filter(Boolean);
+  return `<div class="combo-chips">${parts.map((part, i) =>
+    `${i > 0 ? `<span class="combo-plus" aria-hidden="true">+</span>` : ""}<span class="combo-chip">${esc(part)}</span>`
+  ).join("")}</div>`;
+}
+
+function cardHTML(x, fSet, opts = {}) {
   const idStr = String(x.id);
   const exp = estado.expandedId === idStr;
+  const inCombosList = !!opts.inCombosList;
 
   if (x.isPrompt) {
-    const pMeta = x.categoria ? `Meu prompt › ${x.categoria}` : "Meu prompt";
     return `<div class="card-group">
-      <div class="card-meta-out">${esc(pMeta)}</div>
       <article class="card${exp ? " expanded" : ""}" data-card-id="${esc(idStr)}">
         <div class="card-top">
           <div class="cmd-wrap">
@@ -1667,17 +1971,17 @@ function cardHTML(x, fSet) {
           </div>
           <button type="button" class="btn-fav${x.fav ? " ativo" : ""}" data-p-fav="${esc(idStr.slice(2))}" aria-label="Favoritar prompt">${x.fav ? "★" : "☆"}</button>
         </div>
-        ${x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ""}
+        ${x.desc ? `<p class="desc">${formatRichTextHTML(x.desc)}</p>` : ""}
         <div class="acoes-linha">
           <button type="button" class="btn-toggle" data-toggle-card="${esc(idStr)}">${exp ? "Ocultar ▴" : "Detalhes ▾"}</button>
           ${exp ? "" : `<div class="acoes-dir"><button type="button" class="btn-sq btn-sq-p" data-p-copy="${esc(idStr.slice(2))}" title="Copiar prompt completo" aria-label="Copiar prompt">P</button></div>`}
         </div>
         ${exp ? `<div class="detalhe">
-          ${x.exemplo ? `<div class="detail-sec"><div class="section-label">Exemplo</div><p class="exemplo-txt">${esc(x.exemplo)}</p></div>` : ""}
+          ${x.exemplo ? `<div class="detail-sec"><div class="section-label">Exemplo</div><p class="exemplo-txt">${formatRichTextHTML(x.exemplo)}</p></div>` : ""}
           <div class="detail-sec">
             <div class="section-label">Prompt completo</div>
-            <p class="prompt-box">${esc(x.texto)}</p>
-            <div class="preview-actions" style="margin-top:10px;">
+            <p class="prompt-box">${formatRichTextHTML(x.texto)}</p>
+            <div class="preview-actions">
               <button type="button" class="btn-copiar btn-mini" data-p-copy="${esc(idStr.slice(2))}">Copiar Prompt</button>
               <button type="button" class="btn-sec btn-mini" data-p-edit="${esc(idStr.slice(2))}">✏️ Editar</button>
               <button type="button" class="btn-sec btn-mini" data-p-del="${esc(idStr.slice(2))}">🗑️ Excluir</button>
@@ -1692,8 +1996,6 @@ function cardHTML(x, fSet) {
   const em = emojiForItem(x);
   const fav = fSet.has(x.cmd);
   const preview = getPreview(x.cmd);
-  const catInfo = CAT[x.cat] || CAT.meus;
-  const metaText = (x.sub && x.sub.toLowerCase() !== catInfo.n.toLowerCase()) ? `${catInfo.n} › ${x.sub}` : catInfo.n;
   const savedTema = estado.temaDraft[idStr] || "";
   const highlightedPrompt = highlightPromptHTML(x, savedTema);
   const simFlat = (x.sim || []).flatMap(g => g.c || []);
@@ -1726,10 +2028,10 @@ function cardHTML(x, fSet) {
           <button type="button" class="detail-tab${activeTab === "exemplo" ? " ativo" : ""}" data-dtab="exemplo" data-dtab-for="${esc(idStr)}" role="tab" aria-selected="${activeTab === "exemplo"}">Exemplo prático</button>
         </div>
         ${hasPassos ? `<div class="tab-pane" data-dpane="passos" data-dpane-for="${esc(idStr)}"${activeTab === "passos" ? "" : " hidden"}>
-          <ol class="como">${x.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
+          <ol class="como">${x.passos.map(p => `<li>${formatRichTextHTML(p)}</li>`).join("")}</ol>
         </div>` : ""}
         <div class="tab-pane" data-dpane="exemplo" data-dpane-for="${esc(idStr)}"${activeTab === "exemplo" ? "" : " hidden"}>
-          <p class="exemplo-txt">${esc(exemploDe(x))}</p>
+          <p class="exemplo-txt">${formatRichTextHTML(exemploDe(x))}</p>
         </div>
       </div>`;
 
@@ -1745,8 +2047,8 @@ function cardHTML(x, fSet) {
       <div class="detail-sec">
         <div class="section-label">Prompt completo</div>
         <input class="tema-input" data-tema-for="${esc(idStr)}" value="${esc(savedTema)}" placeholder="Personalizar com seu tema (opcional)..." aria-label="Seu tema">
-        <p class="prompt-box" id="pre-${esc(idStr)}" style="margin-top:10px;">${highlightedPrompt}</p>
-        <div class="preview-actions" style="margin-top:10px;">
+        <p class="prompt-box" id="pre-${esc(idStr)}">${highlightedPrompt}</p>
+        <div class="preview-actions">
           <button type="button" class="btn-copiar btn-mini" data-copy-prompt="${esc(idStr)}">Copiar Prompt</button>
           <button type="button" class="btn-sec btn-mini" data-copy-cmd="${esc(x.cmd)}">Só comando</button>
           <button type="button" class="btn-sec btn-mini" data-save-prompt="${esc(idStr)}">💾 Salvar</button>
@@ -1767,19 +2069,38 @@ function cardHTML(x, fSet) {
     </div>`;
   }
 
+  let topHTML = "";
+  let bodyHTML = "";
+  if (x.isCombo) {
+    const { title, desc } = splitComboTitleDesc(x);
+    const badgeHTML = inCombosList
+      ? `<span class="combo-icon-only" title="Combo" aria-label="Combo">🧬</span>`
+      : `<span class="badge combo-badge"><span class="cmd-emoji" aria-hidden="true">🧬</span><span>Combo</span></span>`;
+    topHTML = `<div class="cmd-wrap">
+      <div class="combo-head-row">
+        ${badgeHTML}
+        ${preview ? `<span class="badge img">🖼️ Com imagem</span>` : ""}
+        ${x.meu ? `<span class="badge meu">Criado por mim</span>` : ""}
+      </div>
+      ${comboChipsHTML(x.cmd)}
+    </div>`;
+    bodyHTML = `<h3 class="combo-title">${formatRichTextHTML(title)}</h3>${desc ? `<p class="desc combo-desc">${formatRichTextHTML(desc)}</p>` : ""}`;
+  } else {
+    topHTML = `<div class="cmd-wrap">
+      <span class="pill"><span class="cmd-emoji" aria-hidden="true">${em}</span><span>${esc(x.cmd)}</span></span>
+      ${preview ? `<span class="badge img">🖼️ Com imagem</span>` : ""}
+      ${x.meu ? `<span class="badge meu">Criado por mim</span>` : ""}
+    </div>`;
+    bodyHTML = `<p class="desc">${formatRichTextHTML(x.desc)}</p>`;
+  }
+
   return `<div class="card-group">
-    <div class="card-meta-out">${esc(metaText)}</div>
     <article class="card${exp ? " expanded" : ""}" data-card-id="${esc(idStr)}">
       <div class="card-top">
-        <div class="cmd-wrap">
-          <span class="pill"><span class="cmd-emoji" aria-hidden="true">${em}</span><span>${esc(x.cmd)}</span></span>
-          ${preview ? `<span class="badge img">🖼️ Com imagem</span>` : ""}
-          ${x.isCombo ? `<span class="badge">Combo</span>` : ""}
-          ${x.meu ? `<span class="badge meu">Criado por mim</span>` : ""}
-        </div>
+        ${topHTML}
         <button type="button" class="btn-fav${fav ? " ativo" : ""}" data-fav-cmd="${esc(x.cmd)}" aria-label="Favoritar ${esc(x.cmd)}" aria-pressed="${fav}">${fav ? "★" : "☆"}</button>
       </div>
-      <p class="desc">${esc(x.desc)}</p>
+      ${bodyHTML}
       <div class="acoes-linha">
         <button type="button" class="btn-toggle" data-toggle-card="${esc(idStr)}">${exp ? "Ocultar ▴" : "Detalhes ▾"}</button>
         ${exp ? "" : `<div class="acoes-dir">
@@ -1792,24 +2113,117 @@ function cardHTML(x, fSet) {
   </div>`;
 }
 
+function renderHomeCategories() {
+  const { contCat } = catStats();
+  const tiles = CATS.map(c => {
+    const total = contCat[c.k] || 0;
+    if (!total && c.k === "meus") return "";
+    return `<button type="button" class="cat-tile" data-open-cat="${esc(c.k)}">
+      <span class="cat-tile-icon" aria-hidden="true">${c.e}</span>
+      <span class="cat-tile-body">
+        <span class="cat-tile-name">${esc(c.n)}</span>
+        <span class="cat-tile-count">${total} ${total === 1 ? "comando" : "comandos"}</span>
+      </span>
+    </button>`;
+  }).join("");
+  lista.innerHTML = `<div class="cat-grid home-cat-grid" aria-label="Categorias">${tiles}</div>`;
+}
+
+function renderSubcategories(catKey) {
+  const c = CAT[catKey] || CAT.meus;
+  const { contCat, subsPorCat } = catStats();
+  const total = contCat[catKey] || 0;
+  const subs = [...(subsPorCat[catKey] || new Map()).entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+
+  const rows = [
+    `<button type="button" class="sub-row destaque" data-open-sub="">
+      <span>Ver todos em ${esc(c.n)}</span>
+      <span class="sub-row-count">${total} ›</span>
+    </button>`,
+    ...subs.map(([s, n]) => `<button type="button" class="sub-row" data-open-sub="${esc(s)}">
+      <span>${esc(s)}</span>
+      <span class="sub-row-count">${n} ›</span>
+    </button>`)
+  ].join("");
+
+  lista.innerHTML = `
+    <div class="nav-bar">
+      <button type="button" class="back-btn" data-nav-back>← Voltar</button>
+      <div class="nav-title-wrap">
+        <h2 class="nav-title">${c.e} ${esc(c.n)}</h2>
+        <div class="nav-count">${subs.length} subcategorias · ${total} comandos</div>
+      </div>
+    </div>
+    <div class="sub-list" aria-label="Subcategorias">${rows}</div>
+  `;
+}
+
 function renderizar() {
   renderHeaderState();
+
+  const hasQ = !!estado.q.trim();
+  if (!hasQ && estado.tab === "inicio") {
+    if (estado.view === "home" || !estado.cat) {
+      estado.view = "home";
+      renderHomeCategories();
+      return;
+    }
+    if (estado.view === "cat") {
+      renderSubcategories(estado.cat);
+      return;
+    }
+  }
+
   const rows = filtrar();
   const fSet = new Set(favs());
-  const hasFilters = estado.tab !== "todos" || estado.cat || estado.sub || estado.q;
+  const inCombosList = !hasQ && estado.cat === "combos";
+  const inGroupedCat = !hasQ && estado.tab === "inicio" && estado.view === "sub" && estado.cat && !estado.sub && !inCombosList;
   const labelCount = `${rows.length} ${rows.length === 1 ? "resultado" : "resultados"}`;
 
-  let html = hasFilters ? `<div class="resumo"><span><strong>${labelCount}</strong></span><button type="button" class="link-btn" id="btn-limpar-tudo">Limpar filtros</button></div>` : "";
+  let html = "";
+
+  if (!hasQ && estado.tab === "inicio" && estado.cat) {
+    const c = CAT[estado.cat] || CAT.meus;
+    const title = estado.sub ? estado.sub : `${c.e} ${c.n}`;
+    const countTxt = `${rows.length} ${rows.length === 1 ? "comando" : "comandos"}`;
+    html += `<div class="nav-bar">
+      <button type="button" class="back-btn" data-nav-back>← Voltar</button>
+      <div class="nav-title-wrap">
+        <h2 class="nav-title">${estado.sub ? esc(title) : title}</h2>
+        <div class="nav-count">${countTxt}</div>
+      </div>
+    </div>`;
+  } else if (hasQ) {
+    html += `<div class="resumo"><span><strong>${labelCount}</strong> para “${esc(estado.q)}”</span><button type="button" class="link-btn" id="btn-limpar-tudo">Limpar busca</button></div>`;
+  } else if (estado.tab !== "todos" && estado.tab !== "fav") {
+    html += `<div class="resumo"><span><strong>${labelCount}</strong></span><button type="button" class="link-btn" id="btn-limpar-tudo">Voltar ao início</button></div>`;
+  }
 
   if (estado.tab === "prompts") {
-    html += `<button type="button" class="btn-copiar" id="btn-novo-prompt-inline" style="width:100%;min-height:42px;margin-bottom:10px;">+ Novo prompt</button>`;
+    html += `<button type="button" class="btn-copiar" id="btn-novo-prompt-inline" style="width:100%;min-height:44px;margin-bottom:10px;">+ Novo prompt</button>`;
   }
 
   if (!rows.length) {
-    html += `<div class="vazio">Nenhum item encontrado para esse filtro.<br>Tente outra busca ou limpe os filtros.</div>`;
+    html += `<div class="vazio">Nenhum item encontrado para esse filtro.<br>Tente outra busca ou volte para o início.</div>`;
   } else {
     const slice = rows.slice(0, estado.limit);
-    html += slice.map(x => cardHTML(x, fSet)).join("");
+    if (inGroupedCat) {
+      let lastSub = null;
+      const parts = [];
+      const subTotals = {};
+      rows.forEach(r => { const k = r.sub || "Geral"; subTotals[k] = (subTotals[k] || 0) + 1; });
+      slice.forEach(x => {
+        const s = x.sub || "Geral";
+        if (s !== lastSub) {
+          parts.push(`<h3 class="sub-group-title"><span>${esc(s)}</span><span class="nav-count">${subTotals[s]}</span></h3>`);
+          lastSub = s;
+        }
+        parts.push(cardHTML(x, fSet, { inCombosList }));
+      });
+      html += parts.join("");
+    } else {
+      html += slice.map(x => cardHTML(x, fSet, { inCombosList })).join("");
+    }
     if (rows.length > slice.length) {
       html += `<button type="button" class="btn-sec" id="btn-mais" style="width:100%;min-height:44px;margin-top:6px;">Carregar mais (${rows.length - slice.length} restantes)</button>`;
     }
@@ -1841,8 +2255,8 @@ function renderMenu() {
     <button type="button" class="menu-item${estado.tab === "prompts" ? " ativo" : ""}" data-m-tab="prompts">
       <span>📝 Meus prompts</span><span class="n">${promptCount}</span>
     </button>
-    <button type="button" class="menu-item" data-m-act="open-cats">
-      <span>🗂️ Categorias (2 colunas)</span><span class="n">${CATS.length}</span>
+    <button type="button" class="menu-item${estado.tab === "inicio" && estado.view === "home" ? " ativo" : ""}" data-m-act="open-home">
+      <span>🏠 Início (Categorias)</span><span class="n">${CATS.length}</span>
     </button>
     <button type="button" class="menu-item" data-m-act="new-cmd">
       <span>➕ Novo comando / combo</span>
@@ -2145,17 +2559,107 @@ $("menu-fundo").onclick = () => abrirMenu(false);
 
 
 
-$("tab-todos").onclick = () => { estado.tab = "todos"; estado.cat = ""; estado.sub = ""; estado.limit = 40; renderizar(); window.scrollTo(0, 0); };
-$("tab-fav").onclick = () => { estado.tab = estado.tab === "fav" ? "todos" : "fav"; estado.limit = 40; renderizar(); window.scrollTo(0, 0); };
-$("tab-combos").onclick = () => { estado.tab = estado.tab === "combos" ? "todos" : "combos"; estado.limit = 40; renderizar(); window.scrollTo(0, 0); };
-$("tab-cats").onclick = () => abrirCatSheet(true);
+/* Pilha de histórico para o botão Voltar do Android retornar um nível por vez */
+function navSnapshot() {
+  return {
+    biaNav: true,
+    tab: estado.tab,
+    view: estado.view,
+    cat: estado.cat,
+    sub: estado.sub,
+    q: estado.q
+  };
+}
+function pushNavState() {
+  try {
+    const st = history.state;
+    const snap = navSnapshot();
+    if (st && st.biaNav &&
+        st.tab === snap.tab && st.view === snap.view &&
+        st.cat === snap.cat && st.sub === snap.sub && st.q === snap.q) {
+      return;
+    }
+    history.pushState(snap, "");
+  } catch {}
+}
+function goHome(push = true) {
+  estado.tab = "inicio"; estado.view = "home"; estado.cat = ""; estado.sub = ""; estado.q = "";
+  $("busca").value = ""; estado.expandedId = null; estado.limit = 40;
+  if (push) pushNavState();
+  renderizar(); window.scrollTo(0, 0);
+}
+function goOneLevelBack() {
+  const dlg = document.querySelector("dialog[open]");
+  if (dlg) { dlg.close(); return true; }
+  if ($("menu").classList.contains("aberto")) { abrirMenu(false); return true; }
+  if ($("cat-sheet").classList.contains("aberto")) { abrirCatSheet(false); return true; }
+  if (estado.expandedId !== null) { estado.expandedId = null; renderizar(); return true; }
+  if (estado.q) {
+    estado.q = ""; $("busca").value = ""; estado.limit = 40;
+    renderizar(); window.scrollTo(0, 0); return true;
+  }
+  if (estado.tab === "inicio" && estado.view === "sub") {
+    const { subsPorCat } = catStats();
+    const subsCount = (subsPorCat[estado.cat] || new Map()).size;
+    if (subsCount > 1) {
+      estado.view = "cat"; estado.sub = ""; estado.limit = 40;
+    } else {
+      estado.view = "home"; estado.cat = ""; estado.sub = ""; estado.limit = 40;
+    }
+    renderizar(); window.scrollTo(0, 0); return true;
+  }
+  if (estado.tab === "inicio" && estado.view === "cat") {
+    estado.view = "home"; estado.cat = ""; estado.sub = ""; estado.limit = 40;
+    renderizar(); window.scrollTo(0, 0); return true;
+  }
+  if (estado.tab !== "inicio") {
+    estado.tab = "inicio"; estado.view = "home"; estado.cat = ""; estado.sub = ""; estado.limit = 40;
+    renderizar(); window.scrollTo(0, 0); return true;
+  }
+  return false;
+}
+
+addEventListener("popstate", e => {
+  const dlg = document.querySelector("dialog[open]");
+  if (dlg) { dlg.close(); try { history.pushState(navSnapshot(), ""); } catch {} return; }
+  if ($("menu").classList.contains("aberto")) { abrirMenu(false); try { history.pushState(navSnapshot(), ""); } catch {} return; }
+  if ($("cat-sheet").classList.contains("aberto")) { abrirCatSheet(false); try { history.pushState(navSnapshot(), ""); } catch {} return; }
+  if (estado.expandedId !== null) { estado.expandedId = null; renderizar(); try { history.pushState(navSnapshot(), ""); } catch {} return; }
+  const st = e.state;
+  if (st && st.biaNav) {
+    estado.tab = st.tab || "inicio";
+    estado.view = st.view || "home";
+    estado.cat = st.cat || "";
+    estado.sub = st.sub || "";
+    estado.q = st.q || "";
+    $("busca").value = estado.q;
+    estado.limit = 40;
+    renderizar();
+    window.scrollTo(0, 0);
+  }
+});
+
+$("tab-inicio").onclick = () => goHome(true);
+$("tab-todos").onclick = () => {
+  estado.tab = "todos"; estado.view = "list"; estado.cat = ""; estado.sub = "";
+  estado.expandedId = null; estado.limit = 40;
+  pushNavState(); renderizar(); window.scrollTo(0, 0);
+};
+$("tab-fav").onclick = () => {
+  estado.tab = "fav"; estado.view = "list"; estado.cat = ""; estado.sub = "";
+  estado.expandedId = null; estado.limit = 40;
+  pushNavState(); renderizar(); window.scrollTo(0, 0);
+};
 
 let searchTimer = null;
 $("busca").addEventListener("input", e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
-    estado.q = e.target.value.trim();
+    const nextQ = e.target.value.trim();
+    const hadQ = !!estado.q;
+    estado.q = nextQ;
     estado.limit = 40;
+    if (!hadQ && nextQ) pushNavState();
     renderizar();
     window.scrollTo(0, 0);
   }, 140);
@@ -2176,16 +2680,18 @@ if (SpeechRec) {
 }
 
 $("active-chips").addEventListener("click", e => {
-  if (e.target.closest("[data-clear-tab]")) estado.tab = "todos";
-  if (e.target.closest("[data-clear-cat]")) { estado.cat = ""; estado.sub = ""; }
+  if (e.target.closest("[data-clear-tab]")) { estado.tab = "inicio"; estado.view = "home"; estado.cat = ""; estado.sub = ""; }
+  if (e.target.closest("[data-clear-cat]")) { estado.cat = ""; estado.sub = ""; estado.view = "home"; }
   estado.limit = 40;
+  pushNavState();
   renderizar();
 });
 
 $("menu").addEventListener("click", e => {
   const tabBtn = e.target.closest("[data-m-tab]");
   if (tabBtn) {
-    estado.tab = tabBtn.dataset.mTab; estado.cat = ""; estado.sub = ""; estado.limit = 40;
+    estado.tab = tabBtn.dataset.mTab; estado.view = "list"; estado.cat = ""; estado.sub = ""; estado.limit = 40;
+    estado.expandedId = null; pushNavState();
     abrirMenu(false); renderizar(); window.scrollTo(0, 0); return;
   }
   const actBtn = e.target.closest("[data-m-act]");
@@ -2199,7 +2705,7 @@ $("menu").addEventListener("click", e => {
     renderMenu();
     return;
   }
-  else if (act === "open-cats") { abrirCatSheet(true); }
+  else if (act === "open-home") { abrirMenu(false); goHome(true); }
   else if (act === "new-cmd") { abrirMenu(false); abrirEditor("command"); }
   else if (act === "new-prompt") { abrirMenu(false); abrirEditor("prompt"); }
   else if (act === "agrupar") {
@@ -2249,8 +2755,33 @@ lista.addEventListener("input", e => {
 lista.addEventListener("click", async e => {
   const b = e.target.closest("button, [data-zoom-cmd]");
   if (b) {
+    if (b.hasAttribute("data-nav-back")) {
+      goOneLevelBack();
+      return;
+    }
+    if (b.dataset.openCat) {
+      const k = b.dataset.openCat;
+      const { subsPorCat } = catStats();
+      const subs = [...(subsPorCat[k] || new Map()).keys()];
+      estado.tab = "inicio"; estado.cat = k; estado.sub = ""; estado.expandedId = null; estado.limit = 40;
+      if (subs.length > 1) {
+        estado.view = "cat";
+      } else {
+        estado.view = "sub";
+        estado.sub = subs[0] || "";
+      }
+      pushNavState(); renderizar(); window.scrollTo(0, 0); return;
+    }
+    if (b.hasAttribute("data-open-sub")) {
+      estado.tab = "inicio"; estado.view = "sub"; estado.sub = b.dataset.openSub || "";
+      estado.expandedId = null; estado.limit = 40;
+      pushNavState(); renderizar(); window.scrollTo(0, 0); return;
+    }
     if (b.id === "btn-limpar-tudo") {
-      estado.tab = "todos"; estado.cat = ""; estado.sub = ""; estado.q = ""; $("busca").value = ""; estado.limit = 40; renderizar(); return;
+      if (estado.q) {
+        estado.q = ""; $("busca").value = ""; estado.limit = 40; renderizar(); return;
+      }
+      goHome(true); return;
     }
     if (b.id === "btn-mais") { estado.limit += 40; renderizar(); return; }
     if (b.id === "btn-novo-prompt-inline") { abrirEditor("prompt"); return; }
@@ -2275,7 +2806,7 @@ lista.addEventListener("click", async e => {
       renderizar(); return;
     }
     if (b.dataset.searchCmd) {
-      estado.tab = "todos"; estado.cat = ""; estado.sub = ""; estado.q = b.dataset.searchCmd; $("busca").value = estado.q; estado.expandedId = null; renderizar(); window.scrollTo(0, 0); return;
+      estado.tab = "todos"; estado.view = "list"; estado.cat = ""; estado.sub = ""; estado.q = b.dataset.searchCmd; $("busca").value = estado.q; estado.expandedId = null; pushNavState(); renderizar(); window.scrollTo(0, 0); return;
     }
     if (b.dataset.savePrompt) {
       const rec = TODOS.find(x => String(x.id) === b.dataset.savePrompt);
@@ -2344,7 +2875,8 @@ lista.addEventListener("click", async e => {
     }
     if (b.dataset.toggleCard) {
       const id = b.dataset.toggleCard;
-      estado.expandedId = estado.expandedId === id ? null : id;
+      const opening = estado.expandedId !== id;
+      estado.expandedId = opening ? id : null;
       renderizar(); return;
     }
   }
@@ -2431,6 +2963,17 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   });
 }
 
+document.addEventListener("focusin", e => {
+  if (e.target.matches("input, textarea, select")) document.body.classList.add("kb-open");
+});
+document.addEventListener("focusout", () => {
+  setTimeout(() => {
+    const ae = document.activeElement;
+    if (!ae || !ae.matches("input, textarea, select")) document.body.classList.remove("kb-open");
+  }, 80);
+});
+
+try { history.replaceState(navSnapshot(), ""); } catch {}
 aplicarAparencia();
 renderizar();
 </script>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "biblioteca-ia-pwa-v5";
+const CACHE_NAME = "biblioteca-ia-pwa-v6";
 const PRECACHE_ASSETS = [
   "./index.html",
   "./manifest.json",
